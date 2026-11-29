@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Check, FileText, Send, type LucideIcon } from "lucide-react";
-import { createBriefAction } from "@/app/actions";
+import { createBriefAction, updateBriefDraftAction } from "@/app/actions";
 import { AppPage } from "@/components/ui/app-page";
 import { Button } from "@/components/ui/button";
 import { Input, Select, TextArea, Label } from "@/components/ui/field";
@@ -10,6 +10,16 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Checkbox } from "@/components/ui/checkbox-switch";
 import { ActionForm } from "@/components/ui/action-form";
 import { CREATOR_CATEGORIES } from "@/lib/taxonomy";
+import type { ComposerValues } from "@/domains/marketplace/brief-replacement";
+
+/** Editing an existing DRAFT (only drafts are editable; published briefs are duplicated). */
+export type ComposerDraft = {
+  id: string;
+  updatedAt: string;
+  values: ComposerValues;
+  /** Title of the published brief this draft replaces, if it is a replacement. */
+  replacesTitle?: string | null;
+};
 
 const steps = ["Basics", "Commercial", "Fit", "Review"];
 
@@ -57,17 +67,35 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function BriefComposer({ brandId }: { brandId: string }) {
+export function BriefComposer({
+  brandId,
+  draft,
+}: {
+  brandId: string;
+  draft?: ComposerDraft;
+}) {
   const [step, setStep] = useState(0);
-  const [rateMode, setRateMode] = useState("FIXED_NON_NEGOTIABLE");
+  const initial = draft?.values;
+  const [rateMode, setRateMode] = useState(initial?.rateMode ?? "FIXED_NON_NEGOTIABLE");
+  const isReplacement = Boolean(draft?.replacesTitle);
 
   return (
     <AppPage
       eyebrow="Demand"
-      title="New brief"
-      description="Step through the essentials, then save as draft or publish."
+      title={draft ? "Edit draft" : "New brief"}
+      description={
+        draft
+          ? isReplacement
+            ? `Replacement for “${draft.replacesTitle}”. The original stays open until this one is approved and live.`
+            : "Update the draft, then save it or submit it."
+          : "Step through the essentials, then save as draft or publish."
+      }
       actions={
-        <ButtonLink href="/app/briefs" variant="secondary" size="sm">
+        <ButtonLink
+          href={draft ? `/app/briefs/${draft.id}` : "/app/briefs"}
+          variant="secondary"
+          size="sm"
+        >
           Cancel
         </ButtonLink>
       }
@@ -146,11 +174,22 @@ export function BriefComposer({ brandId }: { brandId: string }) {
           </div>
 
           <ActionForm
-            action={createBriefAction}
+            action={draft ? updateBriefDraftAction : createBriefAction}
             successTitle="Brief saved"
             className="overflow-hidden rounded-2xl border border-[var(--woosh-border)] bg-white shadow-[var(--shadow-soft)]"
           >
             <input type="hidden" name="brandId" value={brandId} />
+            {draft ? (
+              <>
+                <input type="hidden" name="briefId" value={draft.id} />
+                <input type="hidden" name="expectedUpdatedAt" value={draft.updatedAt} />
+                <input
+                  type="hidden"
+                  name="initialApplicationDeadline"
+                  value={draft.values.applicationDeadline}
+                />
+              </>
+            ) : null}
 
             <div className="hidden border-b border-[var(--woosh-border)] px-5 py-4 sm:px-6 lg:block">
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
@@ -172,7 +211,12 @@ export function BriefComposer({ brandId }: { brandId: string }) {
               >
                 <Label className="sm:col-span-2">
                   Title
-                  <Input name="title" required placeholder="Campaign title" />
+                  <Input
+                    name="title"
+                    required
+                    placeholder="Campaign title"
+                    defaultValue={initial?.title}
+                  />
                 </Label>
                 <Label className="sm:col-span-2">
                   Description
@@ -181,11 +225,12 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                     required
                     rows={7}
                     placeholder="Objective, creative direction, must-haves…"
+                    defaultValue={initial?.description}
                   />
                 </Label>
                 <Label>
                   Distribution
-                  <Select name="distribution" defaultValue="OPEN">
+                  <Select name="distribution" defaultValue={initial?.distribution ?? "OPEN"}>
                     <option value="OPEN">Open</option>
                     <option value="INVITE_ONLY">Invite only</option>
                     <option value="HYBRID">Hybrid</option>
@@ -229,6 +274,7 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                         type="number"
                         min={0}
                         placeholder="100000"
+                        defaultValue={initial?.rateMin}
                       />
                     </Label>
                     <Label>
@@ -238,6 +284,7 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                         type="number"
                         min={0}
                         placeholder="180000"
+                        defaultValue={initial?.rateMax}
                       />
                     </Label>
                   </>
@@ -253,6 +300,7 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                       type="number"
                       min={0}
                       placeholder="150000"
+                      defaultValue={initial?.rateAmount}
                     />
                   </Label>
                 )}
@@ -264,7 +312,7 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                   Primary deliverable
                   <Input
                     name="deliverableTitle"
-                    defaultValue="Feed post"
+                    defaultValue={initial ? initial.deliverableTitle : "Feed post"}
                     placeholder="Feed post"
                   />
                 </Label>
@@ -286,7 +334,11 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                         key={c}
                         className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--woosh-border)] px-3.5 py-2.5 transition-colors hover:bg-[#faf9f7]"
                       >
-                        <Checkbox name="channels" value={c} />
+                        <Checkbox
+                          name="channels"
+                          value={c}
+                          defaultChecked={initial?.channels.includes(c)}
+                        />
                         {CHANNEL_LABELS[c] ?? c}
                       </label>
                     ))}
@@ -294,7 +346,7 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                 </fieldset>
                 <Label>
                   Category
-                  <Select name="category" defaultValue="">
+                  <Select name="category" defaultValue={initial?.category ?? ""}>
                     <option value="">Any</option>
                     {CREATOR_CATEGORIES.map((category) => (
                       <option key={category} value={category}>
@@ -310,15 +362,24 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                     type="number"
                     min={0}
                     placeholder="10000"
+                    defaultValue={initial?.minFollowers}
                   />
                 </Label>
                 <Label>
                   Locations
-                  <Input name="locations" placeholder="Lagos, NG" />
+                  <Input
+                    name="locations"
+                    placeholder="Lagos, NG"
+                    defaultValue={initial?.locations}
+                  />
                 </Label>
                 <Label>
                   Languages
-                  <Input name="languages" placeholder="English, Yoruba" />
+                  <Input
+                    name="languages"
+                    placeholder="English, Yoruba"
+                    defaultValue={initial?.languages}
+                  />
                 </Label>
 
                 <div className="sm:col-span-2 border-t border-[var(--woosh-border)]" />
@@ -326,17 +387,26 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                 <GroupTitle>Timing and rights</GroupTitle>
                 <Label>
                   Apply by
-                  <Input name="applicationDeadline" type="date" />
+                  <Input
+                    name="applicationDeadline"
+                    type="date"
+                    defaultValue={initial?.applicationDeadline}
+                  />
                 </Label>
                 <Label>
                   Posting window
-                  <Input name="postingWindow" placeholder="1–15 October" />
+                  <Input
+                    name="postingWindow"
+                    placeholder="1–15 October"
+                    defaultValue={initial?.postingWindow}
+                  />
                 </Label>
                 <Label>
                   Content due
                   <Input
                     name="contentDue"
                     placeholder="Draft by 20 September"
+                    defaultValue={initial?.contentDue}
                   />
                 </Label>
                 <Label className="sm:col-span-2">
@@ -345,6 +415,7 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                     name="rightsUsage"
                     rows={3}
                     placeholder="Organic usage for 30 days; paid boost extra."
+                    defaultValue={initial?.rightsUsage}
                   />
                 </Label>
               </div>
@@ -355,9 +426,9 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                     Ready to save?
                   </h3>
                   <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
-                    Save as draft to continue editing, or publish to open
-                    applications (subject to moderation if your org is
-                    unverified).
+                    {isReplacement
+                      ? "Save as draft to continue editing, or submit it for approval. Replacement briefs are always reviewed by Woosh before they go live."
+                      : "Save as draft to continue editing, or publish to open applications (subject to moderation if your org is unverified)."}
                   </p>
                 </div>
                 <ul className="divide-y divide-[var(--woosh-border)] overflow-hidden rounded-xl border border-[var(--woosh-border)]">
@@ -384,10 +455,12 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                     />
                     <div>
                       <p className="text-sm font-semibold text-[var(--woosh-navy)]">
-                        Save &amp; publish
+                        {isReplacement ? "Save & submit for approval" : "Save & publish"}
                       </p>
                       <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-                        Open applications to creators.
+                        {isReplacement
+                          ? "Woosh reviews it before creators can see it."
+                          : "Open applications to creators."}
                       </p>
                     </div>
                   </li>
@@ -420,7 +493,7 @@ export function BriefComposer({ brandId }: { brandId: string }) {
                     Save draft
                   </Button>
                   <Button type="submit" name="publish" value="1">
-                    Save & publish
+                    {isReplacement ? "Save & submit for approval" : "Save & publish"}
                   </Button>
                 </>
               )}

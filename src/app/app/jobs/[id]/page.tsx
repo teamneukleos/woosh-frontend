@@ -4,6 +4,9 @@ import {
   AlertCircle,
   Banknote,
   CalendarDays,
+  ClipboardList,
+  FileText,
+  MessageSquare,
   Share2,
   ShieldCheck,
   Tag,
@@ -16,6 +19,12 @@ import {
   getBrief,
   markInvitationViewed,
 } from "@/domains/marketplace/briefs";
+import {
+  briefDeliverables,
+  channelLabel,
+  formatBriefPay,
+  termRecord,
+} from "@/domains/marketplace/brief-details";
 import {
   acceptOfferAction,
   applyToBriefAction,
@@ -67,12 +76,6 @@ const RATE_LABELS: Record<string, string> = {
   RANGE_NEGOTIABLE: "Range negotiable",
   DELIVERABLE_BASED: "Priced by deliverable",
   CREATOR_BUNDLE: "Creator bundle",
-};
-
-const CHANNEL_LABELS: Record<string, string> = {
-  INSTAGRAM: "Instagram",
-  TIKTOK: "TikTok",
-  YOUTUBE: "YouTube",
 };
 
 function rateLabel(mode: string) {
@@ -147,10 +150,7 @@ export default async function JobDetailPage({
     {
       label: "Compensation",
       icon: Banknote,
-      value:
-        brief.rateAmount != null
-          ? `${Number(brief.rateAmount).toLocaleString()} ${brief.currency}`
-          : rateLabel(brief.rateMode),
+      value: formatBriefPay(brief) ?? rateLabel(brief.rateMode),
     },
     { label: "Rate type", icon: Tag, value: rateLabel(brief.rateMode) },
     ...(brief.channels.length
@@ -159,7 +159,7 @@ export default async function JobDetailPage({
             label: "Channels",
             icon: Share2,
             value: brief.channels
-              .map((channel) => CHANNEL_LABELS[channel] ?? humanize(channel))
+              .map(channelLabel)
               .join(", "),
           },
         ]
@@ -173,13 +173,24 @@ export default async function JobDetailPage({
     },
   ];
 
-  const hasDetails = Boolean(brief.eligibility || brief.rights || brief.timing);
+  const deliverables = briefDeliverables(brief.deliverables);
+  const eligibility = termRecord({
+    category: brief.category,
+    ...(termRecord(brief.eligibility) ?? {}),
+  });
+  const timeline = termRecord({
+    applyBy: brief.applicationDeadline
+      ? formatDate(brief.applicationDeadline)
+      : null,
+    ...(termRecord(brief.timing) ?? {}),
+  });
+  const rights = termRecord(brief.rights);
+  const inviteNote = myInvite?.message?.trim() || null;
 
   return (
     <AppPage
       eyebrow={brief.brand.name}
       title={brief.title}
-      description={brief.description}
       width="wide"
       className="w-full !max-w-none gap-7"
     >
@@ -235,49 +246,90 @@ export default async function JobDetailPage({
               </p>
             </div>
 
-            {hasDetails ? (
-              <div className="divide-y divide-[var(--woosh-border)]">
-                {brief.eligibility ? (
-                  <DetailBlock icon={UserCheck} title="Eligibility">
-                    <TermDetails
-                      value={brief.eligibility}
-                      fallback="Open to matching creators."
-                    />
-                  </DetailBlock>
-                ) : null}
+            <div className="divide-y divide-[var(--woosh-border)]">
+              {inviteNote ? (
+                <DetailBlock
+                  icon={MessageSquare}
+                  title={`Note from ${brief.brand.name}`}
+                >
+                  <p className="whitespace-pre-line break-words rounded-[var(--radius-control)] bg-[var(--surface-sunken)] px-4 py-3 text-sm leading-6 text-[var(--text-secondary)]">
+                    {inviteNote}
+                  </p>
+                </DetailBlock>
+              ) : null}
 
-                {brief.rights ? (
-                  <DetailBlock icon={ShieldCheck} title="Usage rights">
-                    <TermDetails
-                      value={brief.rights}
-                      fallback="As agreed in the campaign conversation."
-                    />
-                  </DetailBlock>
+              <DetailBlock icon={FileText} title="Overview">
+                {brief.objective ? (
+                  <div className="mb-4">
+                    <p className="woosh-eyebrow">Objective</p>
+                    <p className="mt-1 whitespace-pre-line break-words text-sm font-medium leading-6 text-[var(--woosh-navy)]">
+                      {brief.objective}
+                    </p>
+                  </div>
                 ) : null}
-
-                {brief.timing ? (
-                  <DetailBlock icon={CalendarDays} title="Timing">
-                    <TermDetails
-                      value={brief.timing}
-                      fallback="See the application deadline above."
-                    />
-                  </DetailBlock>
-                ) : null}
-              </div>
-            ) : (
-              <div className="px-5 py-12 text-center sm:px-8">
-                <div className="mx-auto flex size-11 items-center justify-center rounded-full bg-[var(--surface-subtle)]">
-                  <Glyph
-                    icon={AlertCircle}
-                    size={20}
-                    className="text-[var(--text-muted)]"
-                  />
-                </div>
-                <p className="mt-3 text-sm text-[var(--text-secondary)]">
-                  No additional requirements were listed for this brief.
+                <p className="whitespace-pre-line break-words text-sm leading-6 text-[var(--text-secondary)]">
+                  {brief.description}
                 </p>
-              </div>
-            )}
+              </DetailBlock>
+
+              <DetailBlock icon={ClipboardList} title="Deliverables">
+                {deliverables.length ? (
+                  <ul className="grid gap-3">
+                    {deliverables.map((item, index) => (
+                      <li
+                        key={`${item.title}:${index}`}
+                        className="rounded-[var(--radius-control)] bg-[var(--surface-sunken)] px-4 py-3"
+                      >
+                        <p className="break-words text-sm font-semibold text-[var(--woosh-navy)]">
+                          {item.title}
+                        </p>
+                        {item.channel || item.dueAt ? (
+                          <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                            {[
+                              item.channel ? channelLabel(item.channel) : null,
+                              item.dueAt ? `Due ${formatDate(item.dueAt)}` : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                        ) : null}
+                        {item.requirements ? (
+                          <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-[var(--text-secondary)]">
+                            {item.requirements}
+                          </p>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-sm leading-6 text-[var(--text-secondary)]">
+                    The brand hasn’t listed specific deliverables. Check the
+                    overview above.
+                  </p>
+                )}
+              </DetailBlock>
+
+              <DetailBlock icon={CalendarDays} title="Timeline">
+                <TermDetails
+                  value={timeline}
+                  fallback="No deadlines were listed for this brief."
+                />
+              </DetailBlock>
+
+              <DetailBlock icon={UserCheck} title="Who can apply">
+                <TermDetails
+                  value={eligibility}
+                  fallback="Open to matching creators."
+                />
+              </DetailBlock>
+
+              <DetailBlock icon={ShieldCheck} title="Usage rights">
+                <TermDetails
+                  value={rights}
+                  fallback="Not specified in the brief. Confirm usage rights with the brand before you accept an offer."
+                />
+              </DetailBlock>
+            </div>
           </section>
         </div>
 
@@ -300,7 +352,23 @@ export default async function JobDetailPage({
           </div>
 
           <div className="p-5 sm:p-6">
-            {ctx.creatorProfile.marketplaceStatus !== "PUBLISHED" && !myApp ? (
+            {brief.status === "PAUSED" && !myApp ? (
+              // Replaced by a newer brief: no new applications. Invitees keep read access.
+              <div className="rounded-xl border border-[var(--woosh-border)] bg-[var(--surface-subtle)] p-4">
+                <p className="font-semibold text-[var(--text-strong)]">
+                  This brief is paused
+                </p>
+                <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+                  {brief.brand.name} replaced this brief with a newer version, so it no
+                  longer takes applications. Look for their current brief in Jobs.
+                </p>
+                <div className="mt-4">
+                  <ButtonLink href="/app/jobs" variant="secondary" size="sm">
+                    Browse jobs
+                  </ButtonLink>
+                </div>
+              </div>
+            ) : ctx.creatorProfile.marketplaceStatus !== "PUBLISHED" && !myApp ? (
               <div className="grid gap-4">
                 <div className="rounded-xl border border-[var(--warning)]/20 bg-[var(--warning-soft)] p-4">
                   <div className="flex items-start gap-3">

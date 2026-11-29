@@ -17,7 +17,19 @@ import {
   publishBrief,
   closeBrief,
   applyToBrief,
+  getBrief,
+  duplicateBrief,
+  updateBriefDraft,
 } from "@/domains/marketplace/briefs";
+import {
+  buildDraftUpdate,
+  type ComposerValues,
+} from "@/domains/marketplace/brief-replacement";
+import {
+  invitedTargetKeys,
+  runInviteBatch,
+  type BatchInviteResult,
+} from "@/domains/marketplace/batch-invite";
 import {
   shortlist,
   decline,
@@ -327,6 +339,94 @@ export async function closeBriefAction(formData: FormData) {
   await closeBrief(String(formData.get("briefId")));
   revalidatePath("/app/briefs");
   revalidatePath(`/app/briefs/${String(formData.get("briefId"))}`);
+}
+
+/** Published briefs are never edited: copy one into a new draft and open it for editing. */
+export async function duplicateBriefAction(formData: FormData) {
+  await requireUser();
+  const briefId = String(formData.get("briefId") || "");
+  let copyId: string;
+  try {
+    copyId = (await duplicateBrief(briefId)).id;
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't duplicate brief");
+    if (failure) return failure;
+    throw error;
+  }
+  revalidatePath("/app/briefs");
+  revalidatePath(`/app/briefs/${briefId}`);
+  redirect(`/app/briefs/${copyId}/edit`);
+}
+
+/** Save a DRAFT from the composer, optionally submitting it afterwards. */
+export async function updateBriefDraftAction(formData: FormData) {
+  const user = await requireUser();
+  const briefId = String(formData.get("briefId") || "");
+  if (!briefId) throw new Error("Missing brief");
+  const field = (name: string) => String(formData.get(name) ?? "");
+  const form: ComposerValues = {
+    title: field("title"),
+    description: field("description"),
+    distribution: field("distribution") || "OPEN",
+    rateMode: field("rateMode") || "FIXED_NON_NEGOTIABLE",
+    rateAmount: field("rateAmount"),
+    rateMin: field("rateMin"),
+    rateMax: field("rateMax"),
+    deliverableTitle: field("deliverableTitle"),
+    channels: formData.getAll("channels").map(String),
+    category: field("category"),
+    minFollowers: field("minFollowers"),
+    locations: field("locations"),
+    languages: field("languages"),
+    applicationDeadline: field("applicationDeadline"),
+    postingWindow: field("postingWindow"),
+    contentDue: field("contentDue"),
+    rightsUsage: field("rightsUsage"),
+  };
+
+  const submit = formData.get("publish") === "1";
+  if (submit && form.applicationDeadline) {
+    const deadline = new Date(`${form.applicationDeadline}T23:59:59.999`);
+    if (deadline <= new Date()) {
+      return {
+        ok: false as const,
+        title: "Couldn't submit",
+        message: "Set an application deadline in the future before submitting.",
+      };
+    }
+  }
+
+  try {
+    // Merge into the stored draft so fields the composer does not show are kept.
+    const current = await getBrief(briefId, user.id!);
+    const body = buildDraftUpdate(current, form, {
+      applicationDeadline: field("initialApplicationDeadline"),
+    });
+    await updateBriefDraft(briefId, {
+      ...body,
+      expectedUpdatedAt: field("expectedUpdatedAt") || undefined,
+    });
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't save draft");
+    if (failure) return failure;
+    throw error;
+  }
+  if (submit) {
+    try {
+      await publishBrief(briefId, user.id!);
+    } catch (error) {
+      const failure = expectedActionFailure(error, "Saved, but not submitted");
+      if (!failure) throw error;
+      revalidatePath(`/app/briefs/${briefId}`);
+      return {
+        ...failure,
+        message: `Your changes were saved. ${failure.message} Open the brief to submit it.`,
+      };
+    }
+  }
+  revalidatePath("/app/briefs");
+  revalidatePath(`/app/briefs/${briefId}`);
+  redirect(`/app/briefs/${briefId}`);
 }
 
 export async function applyToBriefAction(formData: FormData) {
@@ -912,6 +1012,49 @@ export async function inviteToBriefAction(formData: FormData) {
     revalidatePath(`/app/creators/${prospectId}`);
   }
   return inviteDeliveryResult(invite.delivery);
+}
+
+/**
+ * Invite several creators to one brief. Each one goes through the same single-invite
+ * call as inviteToBriefAction, so per-creator invitation, claim-email and admin-outreach
+ * behaviour is unchanged. Creators already invited to the brief are skipped (re-inviting
+ * would reset their invitation), and one failure never stops the rest.
+ */
+export async function inviteCreatorsToBriefAction(input: {
+  briefId: string;
+  targets: string[];
+  message?: string;
+}): Promise<{ results: BatchInviteResult[] }> {
+  const user = await requireUser();
+  const briefId = String(input.briefId || "");
+  if (!briefId) throw new Error("Missing brief");
+  const message = input.message?.trim() || undefined;
+
+  // Current invitations, checked on the server so a stale page can't re-invite anyone.
+  const brief = await getBrief(briefId, user.id!);
+  const results = await runInviteBatch({
+    targets: Array.isArray(input.targets) ? input.targets.map(String) : [],
+    alreadyInvited: invitedTargetKeys(brief.invitations ?? []),
+    send: (target) =>
+      inviteToBrief({
+        briefId,
+        creatorProfileId: target.kind === "claimed" ? target.id : undefined,
+        prospectId: target.kind === "prospect" ? target.id : undefined,
+        message,
+        actorUserId: user.id!,
+      }),
+  });
+
+  revalidatePath("/app/briefs");
+  revalidatePath(`/app/briefs/${briefId}`);
+  revalidatePath("/app/invitations");
+  revalidatePath("/app/creators");
+  for (const result of results) {
+    if (result.key.startsWith("prospect:") && result.outcome !== "failed") {
+      revalidatePath(`/app/creators/${result.key.slice("prospect:".length)}`);
+    }
+  }
+  return { results };
 }
 
 /** Toast copy that says what actually happened to the invitation. */

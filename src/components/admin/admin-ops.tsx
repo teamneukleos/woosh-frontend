@@ -41,6 +41,7 @@ type PendingBrief = {
   id: string;
   title: string;
   brand: { name: string; organisation: { publicName: string } };
+  replacementFor?: { id: string; title: string; status: string } | null;
 };
 
 type UserRow = {
@@ -193,7 +194,26 @@ export function AdminOps({
               <TBody>
                 {pending.map((b) => (
                   <TR key={b.id}>
-                    <TD className="font-semibold">{b.title}</TD>
+                    <TD>
+                      <Link
+                        href={`/app/briefs/${b.id}`}
+                        className="font-semibold text-[var(--woosh-navy)] hover:text-[var(--woosh-blue)]"
+                      >
+                        {b.title}
+                      </Link>
+                      {b.replacementFor ? (
+                        <span className="block text-xs text-[var(--woosh-dull)]/70">
+                          Replacement for{" "}
+                          <Link
+                            href={`/app/briefs/${b.replacementFor.id}`}
+                            className="text-[var(--woosh-blue)] hover:underline"
+                          >
+                            {b.replacementFor.title}
+                          </Link>{" "}
+                          ({b.replacementFor.status.toLowerCase()})
+                        </span>
+                      ) : null}
+                    </TD>
                     <TD>{b.brand.name}</TD>
                     <TD className="text-[var(--woosh-dull)]/70">
                       {b.brand.organisation.publicName}

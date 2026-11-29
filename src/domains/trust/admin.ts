@@ -8,6 +8,8 @@ export async function listPendingBriefs() {
       title: string;
       status: string;
       brand: { name: string; organisation: { publicName: string } };
+      /** Set when this brief replaces a published brief (always reviewed). */
+      replacementFor?: { id: string; title: string; status: string } | null;
     }>
   >("/admin/briefs/moderation");
 }

@@ -191,7 +191,8 @@ export default async function InvitationsPage() {
           {
             id: job.myInvitation.id,
             briefId: job.id,
-            status: job.myInvitation.status,
+            // A paused (replaced) brief takes no new applications: list it with past invites.
+            status: job.status === "PAUSED" ? "PAUSED" : job.myInvitation.status,
             message: job.myInvitation.message,
             brief: {
               title: job.title,
