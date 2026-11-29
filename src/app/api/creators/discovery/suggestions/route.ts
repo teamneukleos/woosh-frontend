@@ -3,11 +3,16 @@ import { api, ApiError } from "@/lib/api";
 import type { DiscoverySuggestion } from "@/domains/creator/discovery-suggestion";
 
 export async function GET(request: Request) {
-  const q = new URL(request.url).searchParams.get("q") ?? "";
+  const searchParams = new URL(request.url).searchParams;
+  const q = searchParams.get("q") ?? "";
+  const limit = Number(searchParams.get("limit"));
+  const params = new URLSearchParams({ q });
+  // The backend clamps this too; forward only a sane positive integer.
+  if (Number.isInteger(limit) && limit > 0) params.set("limit", String(Math.min(limit, 25)));
 
   try {
     const suggestions = await api<DiscoverySuggestion[]>(
-      `/creators/discovery/suggestions?q=${encodeURIComponent(q)}`,
+      `/creators/discovery/suggestions?${params.toString()}`,
     );
 
     return NextResponse.json(suggestions, {

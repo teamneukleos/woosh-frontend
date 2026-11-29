@@ -2,6 +2,7 @@ import { z } from "zod";
 import { api } from "@/lib/api";
 import { asDate } from "@/lib/nest";
 import type { SocialChannel } from "@/lib/enums";
+import type { BriefLink } from "@/domains/marketplace/brief-replacement";
 
 const briefSchema = z.object({
   brandId: z.string().min(1),
@@ -41,8 +42,13 @@ type NestBrief = {
   distribution: string;
   rateMode: string;
   rateAmount: number | null;
+  rateMin?: number | null;
+  rateMax?: number | null;
   currency: string;
   channels: SocialChannel[];
+  objective?: string | null;
+  category?: string | null;
+  deliverables?: unknown;
   applicationCount?: number;
   brand?: { id: string; name: string };
   applications?: Array<{
@@ -102,6 +108,15 @@ type NestBrief = {
   eligibility?: unknown;
   rights?: unknown;
   timing?: unknown;
+  updatedAt?: string;
+  /** The published brief this draft was duplicated from (it replaces that brief). */
+  duplicatedFromId?: string | null;
+  /** Set once this brief was paused in favour of an approved replacement. */
+  replacedById?: string | null;
+  /** Brand view only. */
+  duplicatedFrom?: BriefLink | null;
+  replacedBy?: BriefLink | null;
+  duplicates?: BriefLink[];
 };
 
 export async function createBrief(
@@ -125,6 +140,19 @@ export async function publishBrief(briefId: string, _actorId?: string) {
 
 export async function closeBrief(briefId: string) {
   return api(`/briefs/${briefId}/close`, { method: "POST" });
+}
+
+/** New DRAFT copied from a published brief; the original is not changed. */
+export async function duplicateBrief(briefId: string) {
+  return api<NestBrief>(`/briefs/${briefId}/duplicate`, { method: "POST" });
+}
+
+/** Edit a DRAFT. Only the fields sent change; the backend refuses non-drafts. */
+export async function updateBriefDraft(
+  briefId: string,
+  body: Record<string, unknown> & { expectedUpdatedAt?: string },
+) {
+  return api<NestBrief>(`/briefs/${briefId}`, { method: "PATCH", body });
 }
 
 export type BrandApplication = {

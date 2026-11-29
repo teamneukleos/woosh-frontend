@@ -4,14 +4,21 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { getWorkspaceContext } from "@/lib/workspace";
 import { getBrief } from "@/domains/marketplace/briefs";
-import { listDiscovery } from "@/domains/creator/prospects";
 import {
   acceptOfferAction,
   counterOfferAction,
   pipelineAction,
   publishBriefAction,
   closeBriefAction,
+  duplicateBriefAction,
 } from "@/app/actions";
+import {
+  canClose,
+  canDuplicate,
+  replacementView,
+} from "@/domains/marketplace/brief-replacement";
+import { BriefReplacementNotice } from "@/components/briefs/brief-replacement-notice";
+import { ButtonLink } from "@/components/ui/button-link";
 
 import { BackLink } from "@/components/ui/back-link";
 import { Panel, EmptyState } from "@/components/ui/panel";
@@ -31,7 +38,7 @@ function statusTone(status: string) {
   if (status === "DRAFT" || status === "PENDING_MODERATION")
     return "warn" as const;
   if (status === "ACCEPTED" || status === "SHORTLISTED") return "blue" as const;
-  if (status === "DECLINED") return "muted" as const;
+  if (status === "DECLINED" || status === "PAUSED") return "muted" as const;
   return "navy" as const;
 }
 
@@ -55,25 +62,23 @@ export default async function BriefDetailPage({
   const canInvite =
     canManageBrief &&
     ["DRAFT", "PENDING_MODERATION", "OPEN", "SELECTING"].includes(brief.status);
-
-  const inviteTargets = canInvite
-    ? (await listDiscovery({ sort: "followers", pageSize: 500 })).items.map((item) => ({
-        id: item.id,
-        displayName:
-          item.displayName ||
-          (item.handle ? `@${item.handle}` : "Creator"),
-        kind: item.type,
-      }))
-    : [];
+  const replacement = replacementView(brief);
+  const isReplacement = Boolean(brief.duplicatedFromId);
 
   return (
     <AppPage
       eyebrow={brief.brand.name}
       title={brief.title}
       description={brief.description}
-      actions={<Badge tone={statusTone(brief.status)}>{brief.status}</Badge>}
+      actions={
+        <Badge tone={statusTone(brief.status)}>
+          {brief.status === "PAUSED" && brief.replacedById ? "PAUSED · REPLACED" : brief.status}
+        </Badge>
+      }
     >
       <BackLink href="/app/briefs">Briefs</BackLink>
+
+      <BriefReplacementNotice view={replacement} />
 
       <Panel>
         <div className="flex flex-wrap gap-3 text-sm text-[var(--text-secondary)]">
@@ -96,27 +101,57 @@ export default async function BriefDetailPage({
           </span>
         </div>
 
-        {canManageBrief &&
-        (brief.status === "DRAFT" || brief.status === "PENDING_MODERATION") ? (
+        {canManageBrief && brief.status === "DRAFT" ? (
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <ButtonLink href={`/app/briefs/${brief.id}/edit`} variant="secondary">
+              Edit draft
+            </ButtonLink>
+            <ActionForm action={publishBriefAction} successTitle="Brief submitted">
+              <input type="hidden" name="briefId" value={brief.id} />
+              <Button type="submit">
+                {isReplacement ? "Submit for approval" : "Submit / publish"}
+              </Button>
+            </ActionForm>
+          </div>
+        ) : null}
+
+        {canManageBrief && brief.status === "PENDING_MODERATION" ? (
           <ActionForm
             action={publishBriefAction}
             successTitle="Brief submitted"
             className="mt-6"
           >
             <input type="hidden" name="briefId" value={brief.id} />
-            <Button type="submit">
-              {brief.status === "DRAFT" ? "Submit / publish" : "Re-submit"}
-            </Button>
+            <Button type="submit">Re-submit</Button>
           </ActionForm>
         ) : null}
 
-        {canManageBrief &&
-        (brief.status === "OPEN" || brief.status === "SELECTING") ? (
+        {canManageBrief && canDuplicate(brief) ? (
+          <div className="mt-6 grid gap-2 border-t border-[var(--woosh-border)] pt-4">
+            <p className="text-sm leading-6 text-[var(--text-secondary)]">
+              {brief.status === "CANCELLED"
+                ? "Duplicate this version to revise it. The new draft keeps your changes, still replaces the original brief, and goes through Woosh review again."
+                : "Published briefs can't be edited, so creators keep the terms they applied to. To change this brief, duplicate it: the copy opens as a draft and goes through Woosh review. When it is approved, this brief is paused automatically."}
+            </p>
+            <ActionForm action={duplicateBriefAction} successTitle="Draft created">
+              <input type="hidden" name="briefId" value={brief.id} />
+              <Button type="submit" variant="secondary" className="w-fit">
+                Duplicate brief
+              </Button>
+            </ActionForm>
+          </div>
+        ) : null}
+
+        {canManageBrief && canClose(brief.status) ? (
           <ActionForm
             action={closeBriefAction}
             successTitle="Brief closed"
             successDescription="New applications are no longer accepted. You can still review existing applicants."
-            confirmMessage="Are you sure you want to close this brief? Creators will no longer be able to apply."
+            confirmMessage={
+              brief.status === "PAUSED"
+                ? "Close this paused brief for good? It already takes no new applications. Existing applicants, offers and campaigns carry on, and its replacement is not affected."
+                : "Are you sure you want to close this brief? Creators will no longer be able to apply."
+            }
             className="mt-4"
           >
             <input type="hidden" name="briefId" value={brief.id} />
@@ -132,7 +167,6 @@ export default async function BriefDetailPage({
           briefId={brief.id}
           distribution={brief.distribution}
           invited={brief.invitations ?? []}
-          creators={inviteTargets}
           readOnly={isOps}
         />
       ) : null}

@@ -11,6 +11,7 @@ import {
 import { auth } from "@/lib/auth";
 import { getWorkspaceContext } from "@/lib/workspace";
 import { listJobsForCreator } from "@/domains/marketplace/briefs";
+import { channelLabel, formatBriefPay } from "@/domains/marketplace/brief-details";
 import { EmptyState } from "@/components/ui/panel";
 import { AppPage } from "@/components/ui/app-page";
 import { FilterChips } from "@/components/ui/filter-chips";
@@ -81,8 +82,30 @@ function TagPill({ tag }: { tag: NonNullable<Tag> }) {
   );
 }
 
+/** Channels and apply-by date, e.g. "Instagram, TikTok · Apply by 12 Dec 2026". */
+function jobMeta(job: Job) {
+  const parts: string[] = [];
+  if (job.channels.length) parts.push(job.channels.map(channelLabel).join(", "));
+  if (job.applicationDeadline) {
+    parts.push(
+      `Apply by ${new Date(job.applicationDeadline).toLocaleDateString("en-NG", {
+        timeZone: "Africa/Lagos",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })}`,
+    );
+  }
+  return parts.join(" · ");
+}
+
 function Rate({ job, large = false }: { job: Job; large?: boolean }) {
-  if (job.rateAmount == null) return null;
+  const pay = formatBriefPay(job);
+  if (!pay) return null;
+  const currencySuffix = ` ${job.currency}`;
+  const amount = pay.endsWith(currencySuffix)
+    ? pay.slice(0, -currencySuffix.length)
+    : pay;
   return (
     <span className="inline-flex items-center gap-2">
       <Glyph
@@ -96,7 +119,7 @@ function Rate({ job, large = false }: { job: Job; large?: boolean }) {
           large ? "text-xl" : "text-base"
         }`}
       >
-        {Number(job.rateAmount).toLocaleString()}
+        {amount}
         <span className="ml-1 text-xs font-medium text-[var(--text-muted)]">
           {job.currency}
         </span>
@@ -125,6 +148,11 @@ function FeaturedJob({ job, tag }: { job: Job; tag: Tag }) {
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
               {job.brand.name}
             </p>
+            {jobMeta(job) ? (
+              <p className="mt-1 text-sm text-[var(--text-muted)]">
+                {jobMeta(job)}
+              </p>
+            ) : null}
             {tag ? (
               <div className="mt-3">
                 <TagPill tag={tag} />
@@ -164,6 +192,11 @@ function JobCard({ job, tag }: { job: Job; tag: Tag }) {
       <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
         {job.brand.name}
       </p>
+      {jobMeta(job) ? (
+        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
+          {jobMeta(job)}
+        </p>
+      ) : null}
       <div className="mt-auto flex items-center justify-between gap-3 border-t border-[var(--woosh-border)] pt-4">
         <span className="mt-4">
           <Rate job={job} />

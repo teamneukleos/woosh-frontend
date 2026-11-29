@@ -30,6 +30,7 @@ export default async function BriefsPage() {
   const briefs = isOps
     ? await listBriefsForPlatform()
     : await listBriefsForBrand(ctx.activeBrandId!);
+  const titles = new Map(briefs.map((b) => [b.id, b.title]));
 
   return (
     <AppPage
@@ -60,10 +61,23 @@ export default async function BriefsPage() {
           <TBody>
             {briefs.map((b) => (
               <TR key={b.id}>
-                <TD className="font-semibold">{b.title}</TD>
+                <TD>
+                  <span className="font-semibold">{b.title}</span>
+                  {b.replacedById ? (
+                    <span className="block text-xs text-[var(--text-muted)]">
+                      Replaced by {titles.get(b.replacedById) ?? "a newer brief"}
+                    </span>
+                  ) : b.duplicatedFromId ? (
+                    <span className="block text-xs text-[var(--text-muted)]">
+                      Replacement for {titles.get(b.duplicatedFromId) ?? "an earlier brief"}
+                    </span>
+                  ) : null}
+                </TD>
                 {isOps ? <TD>{b.brand?.name ?? "—"}</TD> : null}
                 <TD>
-                  <Badge tone={statusTone(b.status)}>{b.status}</Badge>
+                  <Badge tone={statusTone(b.status)}>
+                    {b.status === "PAUSED" && b.replacedById ? "PAUSED · REPLACED" : b.status}
+                  </Badge>
                 </TD>
                 <TD>{b._count.applications}</TD>
                 <TD>
