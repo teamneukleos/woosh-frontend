@@ -166,7 +166,7 @@ export function AppShell({
     <div className="flex min-h-full flex-1 bg-[var(--surface-base)]">
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-[#07070a] px-3 py-4 text-white md:flex">
         <div className="px-2 pb-4">
-          <Logo href="/app" light />
+          <Logo href="/app" light size="sm" />
           {showActiveBrand ? (
             <ActiveBrandName
               name={activeBrandName!}
