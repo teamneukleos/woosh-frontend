@@ -42,7 +42,11 @@ export default async function AppLayout({
 
   async function signOutAction() {
     "use server";
-    await signOut({ redirectTo: "/" });
+    // Clear the session without Auth.js's redirect: that one is built from AUTH_URL,
+    // which can point at another origin (e.g. localhost). A relative redirect always
+    // stays on the origin the user signed out from.
+    await signOut({ redirect: false });
+    redirect("/");
   }
 
   return (

@@ -41,6 +41,22 @@ import { ActionForm } from "@/components/ui/action-form";
 import { WorkStatus } from "@/components/work/work-status";
 import { TermDetails } from "@/components/ui/term-details";
 import { splitFee } from "@/domains/payments";
+import { EmptyState } from "@/components/ui/panel";
+import { ApiError } from "@/lib/nest";
+
+/** Shown instead of crashing when the API will not show this brief to the creator. */
+function BriefUnavailable() {
+  return (
+    <AppPage eyebrow="Jobs" title="This brief isn’t available">
+      <BackLink href="/app/jobs">Jobs</BackLink>
+      <EmptyState
+        title="You can’t open this brief right now"
+        description="It may still be in review, or it’s no longer open. If you were invited, check back once the brand’s brief is live."
+        action={<ButtonLink href="/app/jobs">Browse jobs</ButtonLink>}
+      />
+    </AppPage>
+  );
+}
 
 const STROKE = { light: 1.25, regular: 1.5 } as const;
 
@@ -126,7 +142,17 @@ export default async function JobDetailPage({
   if (!ctx?.creatorProfile) redirect("/app");
 
   const { id } = await params;
-  const brief = await getBrief(id, session.user.id);
+  let brief: Awaited<ReturnType<typeof getBrief>>;
+  try {
+    brief = await getBrief(id, session.user.id);
+  } catch (error) {
+    // Not viewable by this creator: missing, not live yet (e.g. still in review after
+    // an invite was sent), or no longer open to them.
+    if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
+      return <BriefUnavailable />;
+    }
+    throw error;
+  }
   if (!brief) notFound();
   await markInvitationViewed({
     briefId: brief.id,
