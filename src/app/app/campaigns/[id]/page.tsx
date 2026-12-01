@@ -134,6 +134,7 @@ export default async function CampaignDetailPage({
         agreedRate={Number(participant.agreedRate)}
         currency={participant.currency}
         termsAcceptedAt={participant.termsAcceptedAt}
+        brandPayment={isCreator ? null : participant.brandPayment}
       />
 
       <section

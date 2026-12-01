@@ -29,6 +29,7 @@ export function ActionForm({
   className,
   children,
   onSuccess,
+  onPendingChange,
   confirmMessage,
 }: {
   action: ServerAction;
@@ -37,6 +38,8 @@ export function ActionForm({
   className?: string;
   children: React.ReactNode;
   onSuccess?: () => void;
+  /** Lets a parent lock related forms while this one is submitting. */
+  onPendingChange?: (pending: boolean) => void;
   confirmMessage?: string;
 }) {
   const { toast } = useToast();
@@ -49,6 +52,10 @@ export function ActionForm({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    onPendingChange?.(pending);
+  }, [pending, onPendingChange]);
 
   useEffect(() => {
     if (!confirmationOpen) return;

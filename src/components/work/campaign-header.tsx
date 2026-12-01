@@ -1,15 +1,20 @@
 import { Panel } from "@/components/ui/panel";
+import { PaymentBreakdown } from "@/components/payments/payment-breakdown";
+import type { BrandPaymentBreakdown } from "@/domains/payments/breakdown";
 
 export function CampaignHeader({
   creatorName,
   agreedRate,
   currency,
   termsAcceptedAt,
+  brandPayment,
 }: {
   creatorName: string;
   agreedRate: number;
   currency: string;
   termsAcceptedAt?: Date | null;
+  /** Brand view only: compensation + Woosh commission reserved for this hire. */
+  brandPayment?: BrandPaymentBreakdown | null;
 }) {
   return (
     <Panel
@@ -45,6 +50,13 @@ export function CampaignHeader({
           </dd>
         </div>
       </dl>
+      {brandPayment ? (
+        <PaymentBreakdown
+          className="mt-4 max-w-md"
+          tone="onDark"
+          breakdown={brandPayment}
+        />
+      ) : null}
     </Panel>
   );
 }

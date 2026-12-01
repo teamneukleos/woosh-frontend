@@ -101,4 +101,53 @@ describe("job detail page", () => {
     expect(html).toContain("Apply for this brief");
     expect(html).toContain("Decline invitation");
   });
+
+  it("shows the creator's offer as paid in full, with no platform fee", async () => {
+    mocks.getBrief.mockResolvedValue({
+      id: "brief_1",
+      title: "Martell Detty December",
+      description: "Two reels.",
+      objective: null,
+      status: "OPEN",
+      rateMode: "FIXED_NEGOTIABLE",
+      rateMin: 100000,
+      rateMax: null,
+      currency: "NGN",
+      channels: ["INSTAGRAM"],
+      category: "Drinks",
+      eligibility: null,
+      timing: null,
+      rights: null,
+      deliverables: [{ title: "Reel", channel: "INSTAGRAM" }],
+      applicationDeadline: new Date("2026-12-24T00:00:00Z"),
+      brand: { id: "brand_1", name: "Martino" },
+      applications: [
+        {
+          id: "app_1",
+          creatorProfileId: "creator_1",
+          status: "APPLIED",
+          proposedRate: 100000,
+          currency: "NGN",
+          offers: [
+            {
+              id: "offer_1",
+              amount: 120000,
+              currency: "NGN",
+              status: "OPEN",
+              createdById: "brand_user",
+            },
+          ],
+        },
+      ],
+      invitations: [],
+    });
+    const html = renderToStaticMarkup(
+      (await JobDetailPage({ params })) as ReactElement,
+    );
+    expect(html).toContain("120,000");
+    expect(html).toContain("If agreed, this is paid to you in full.");
+    expect(html.toLowerCase()).not.toContain("platform fee");
+    expect(html.toLowerCase()).not.toContain("estimated creator net");
+    expect(html).not.toContain("Woosh commission");
+  });
 });

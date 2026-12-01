@@ -34,8 +34,8 @@ function ControlPlaceholder({ height = "h-11 sm:h-9" }: { height?: string }) {
   );
 }
 
-// Payment obligations: Campaign, Creator, Gross, Net, Release, Status, (action).
-const HEADINGS = ["w-16", "w-14", "w-10", "w-8", "w-14", "w-12"];
+// Payment obligations: Campaign, Creator, Compensation, Commission, Total, Release, Status, (action).
+const HEADINGS = ["w-16", "w-14", "w-20", "w-20", "w-16", "w-14", "w-12"];
 const ROWS = [
   { campaign: "w-36", creator: "w-24" },
   { campaign: "w-28", creator: "w-28" },
@@ -122,6 +122,9 @@ export default function PaymentsLoading() {
                 </TD>
                 <TD>
                   <Skeleton className={`my-[3px] h-3.5 w-14 ${PULSE}`} />
+                </TD>
+                <TD>
+                  <Skeleton className={`my-[3px] h-3.5 w-20 ${PULSE}`} />
                 </TD>
                 <TD>
                   <Skeleton className={`my-[3px] h-3.5 w-28 ${PULSE}`} />

@@ -368,32 +368,17 @@ export default async function EarningsPage() {
                       </div>
                     </div>
 
-                    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--woosh-border)] bg-[var(--woosh-border)] md:grid-cols-4">
+                    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--woosh-border)] bg-[var(--woosh-border)]">
                       <div className="min-w-0 bg-white p-4">
                         <dt className="text-xs font-medium text-[var(--text-muted)]">
-                          Gross
-                        </dt>
-                        <dd className="mt-1.5 break-words text-base font-semibold tabular-nums text-[var(--woosh-navy)]">
-                          {Number(item.grossAmount).toLocaleString()}{" "}
-                          {item.currency}
-                        </dd>
-                      </div>
-                      <div className="min-w-0 bg-white p-4">
-                        <dt className="text-xs font-medium text-[var(--text-muted)]">
-                          Platform fee
-                        </dt>
-                        <dd className="mt-1.5 break-words text-base font-semibold tabular-nums text-[var(--woosh-navy)]">
-                          {Number(item.platformFee).toLocaleString()}{" "}
-                          {item.currency}
-                        </dd>
-                      </div>
-                      <div className="min-w-0 bg-white p-4">
-                        <dt className="text-xs font-medium text-[var(--text-muted)]">
-                          Your net
+                          Your compensation
                         </dt>
                         <dd className="mt-1.5 break-words text-base font-semibold tabular-nums text-[var(--woosh-blue)]">
                           {Number(item.netAmount).toLocaleString()}{" "}
                           {item.currency}
+                        </dd>
+                        <dd className="mt-0.5 text-xs text-[var(--text-muted)]">
+                          Paid to you in full. Nothing is deducted.
                         </dd>
                       </div>
                       <div className="min-w-0 bg-white p-4">
@@ -425,6 +410,8 @@ export default async function EarningsPage() {
                             .map((row) => (
                               <li key={row.id} className="py-2.5">
                                 {formatDateTime(row.createdAt)} ·{" "}
+                                {Number(row.amount).toLocaleString()}{" "}
+                                {row.currency} ·{" "}
                                 {humanize(String(row.status))} ·{" "}
                                 {row.providerReference || row.provider}
                               </li>

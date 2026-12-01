@@ -3,6 +3,7 @@ import { api } from "@/lib/api";
 import { asDate } from "@/lib/nest";
 import type { SocialChannel } from "@/lib/enums";
 import type { BriefLink } from "@/domains/marketplace/brief-replacement";
+import type { BrandPaymentBreakdown } from "@/domains/payments/breakdown";
 
 const briefSchema = z.object({
   brandId: z.string().min(1),
@@ -72,7 +73,16 @@ type NestBrief = {
       createdById?: string;
       status?: string;
     }>;
+    /** Brand view only: what this hire costs the brand, calculated by the backend. */
+    brandPayment?:
+      | (BrandPaymentBreakdown & {
+          compensationBasis?: string | null;
+          awaitingAgreement?: boolean;
+        })
+      | null;
   }>;
+  /** Brand view only: the commission rate (basis points) a new accept would use now. */
+  commissionRateBps?: number;
   invitations?: Array<{
     id: string;
     creatorProfileId: string | null;

@@ -18,6 +18,18 @@ import { Select, TextArea } from "@/components/ui/field";
 import { hasPermission } from "@/lib/permissions";
 import Link from "next/link";
 import { createPaymentDisputeAction } from "@/app/actions";
+import {
+  formatCommissionRate,
+  formatMoney,
+} from "@/domains/payments/breakdown";
+
+/** Plain-language names for the brand's ledger rows. */
+const LEDGER_LABEL: Record<string, string> = {
+  COLLECTION: "Wallet top-up",
+  ADJUSTMENT: "Reserved on accept (compensation + commission)",
+  PAYOUT: "Creator payout",
+  REFUND: "Refund to wallet",
+};
 
 export default async function PaymentsPage({
   searchParams,
@@ -49,7 +61,11 @@ export default async function PaymentsPage({
     .filter((o) =>
       ["COMMITTED", "APPROVED", "PROCESSING", "PAID"].includes(o.status),
     )
-    .reduce((sum, o) => sum + Number(o.grossAmount), 0);
+    // The backend's reserved total per hire: compensation + Woosh commission.
+    .reduce(
+      (sum, o) => sum + (o.brandBreakdown?.total ?? Number(o.grossAmount)),
+      0,
+    );
   const paid = obligations
     .filter((o) => o.status === "PAID")
     .reduce((sum, o) => sum + Number(o.netAmount), 0);
@@ -65,7 +81,7 @@ export default async function PaymentsPage({
     <AppPage
         eyebrow={ctx.kind === "agency" ? "Finance" : "Payments"}
         title={ctx.kind === "agency" ? "Finance" : "Payments"}
-        description="Put money on the wallet before you pick anyone. We take 0%. Paystack processing is theirs."
+        description="Put money on the wallet before you pick anyone. Accepting a creator reserves their compensation plus Woosh commission. Paystack processing is separate."
     >
       {params.funded === "1" ? (
         <Panel className="border-[var(--woosh-teal)]/40 bg-[var(--woosh-teal)]/10">
@@ -86,12 +102,12 @@ export default async function PaymentsPage({
         <Stat
           label="Committed"
           value={`₦${committed.toLocaleString()}`}
-          hint="Gross creator fees"
+          hint="Compensation + Woosh commission"
         />
         <Stat
           label="Paid out"
           value={`₦${paid.toLocaleString()}`}
-          hint="Net to creators"
+          hint="Paid to creators"
         />
         <Stat
           label="Open items"
@@ -117,8 +133,9 @@ export default async function PaymentsPage({
         )}
         <p className="mt-3 text-xs text-[var(--woosh-dull)]/65">
           Card uses Paystack Checkout. Bank transfer uses a dedicated NUBAN for
-          this brand only. Accepting a creator reserves the creator rate from
-          this wallet. Woosh platform fee is 0%.
+          this brand only. Accepting a creator reserves their compensation
+          plus Woosh commission from this wallet; you see the full amount
+          before you accept.
         </p>
       </Panel>
 
@@ -128,8 +145,9 @@ export default async function PaymentsPage({
             <TR>
               <TH>Campaign</TH>
               <TH>Creator</TH>
-              <TH>Gross</TH>
-              <TH>Net</TH>
+              <TH>Creator compensation</TH>
+              <TH>Woosh commission</TH>
+              <TH>Total reserved</TH>
               <TH>Release</TH>
               <TH>Status</TH>
               <TH />
@@ -140,10 +158,22 @@ export default async function PaymentsPage({
               <TR key={o.id}>
                 <TD>{o.participant.campaign.title}</TD>
                 <TD>{o.participant.creator.displayName}</TD>
-                <TD>
-                  {Number(o.grossAmount).toLocaleString()} {o.currency}
+                <TD className="tabular-nums">
+                  {formatMoney(
+                    o.brandBreakdown?.creatorCompensation ?? Number(o.grossAmount),
+                    o.currency,
+                  )}
                 </TD>
-                <TD>{Number(o.netAmount).toLocaleString()}</TD>
+                <TD className="tabular-nums">
+                  {o.brandBreakdown
+                    ? `${formatMoney(o.brandBreakdown.commission, o.currency)} (${formatCommissionRate(o.brandBreakdown.commissionRateBps)})`
+                    : "—"}
+                </TD>
+                <TD className="font-semibold tabular-nums">
+                  {o.brandBreakdown
+                    ? formatMoney(o.brandBreakdown.total, o.currency)
+                    : "—"}
+                </TD>
                 <TD>{o.availableAt ? o.availableAt.toLocaleString("en-NG") : "After completion"}</TD>
                 <TD>
                   <StatusBadge status={o.status} />
@@ -204,7 +234,7 @@ export default async function PaymentsPage({
           <ul className="grid gap-2 text-sm">
             {ledger.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--woosh-border)] py-2 last:border-0">
-                <span>{entry.type.replaceAll("_", " ")} · {entry.provider}</span>
+                <span>{LEDGER_LABEL[entry.type] ?? entry.type.replaceAll("_", " ")} · {entry.provider}</span>
                 <span className="font-semibold">{Number(entry.amount).toLocaleString()} {entry.currency} · {entry.status}</span>
               </li>
             ))}

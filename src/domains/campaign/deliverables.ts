@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import { asDate } from "@/lib/nest";
+import type { BrandPaymentBreakdown } from "@/domains/payments/breakdown";
 
 type NestCampaignList = {
   id: string;
@@ -38,6 +39,8 @@ export async function getCampaign(id: string, _actorUserId?: string) {
       currency: string;
       status: string;
       termsAcceptedAt: string | Date | null;
+      /** Brand side only: what this hire reserved from the brand wallet. */
+      brandPayment?: BrandPaymentBreakdown | null;
     }>;
     deliverables: Array<{
       id: string;

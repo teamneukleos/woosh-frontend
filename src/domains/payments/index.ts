@@ -1,8 +1,9 @@
 /**
  * Payments & ledger domain
  * Provider-led collection/payout (Paystack) + Woosh internal ledger.
- * Brands fund before selection. Woosh charges 0% platform fee;
- * Paystack processing fees are separate.
+ * Brands fund before selection. Woosh's commission is calculated by the backend and
+ * charged to the brand on top of the creator's compensation (see ./breakdown); creators
+ * are paid their full compensation. Paystack processing fees are separate.
  */
 import { brand } from "@/lib/brand";
 
@@ -19,12 +20,3 @@ export type ObligationLifecycle =
   | "FAILED"
   | "REVERSED"
   | "DISPUTED";
-
-/** Woosh platform fee as a fraction of creator gross. 0% for brands, agencies, and creators. */
-export const DEFAULT_PLATFORM_FEE_RATE = 0;
-
-export function splitFee(gross: number, feeRate = DEFAULT_PLATFORM_FEE_RATE) {
-  const platformFee = Math.round(gross * feeRate * 100) / 100;
-  const net = Math.round((gross - platformFee) * 100) / 100;
-  return { gross, platformFee, net };
-}

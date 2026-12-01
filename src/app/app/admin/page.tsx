@@ -18,6 +18,7 @@ import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { ActionForm } from "@/components/ui/action-form";
 import { Button } from "@/components/ui/button";
 import { replayPaystackWebhookAction } from "@/app/actions";
+import { ButtonLink } from "@/components/ui/button-link";
 
 export default async function AppAdminPage() {
   const session = await auth();
@@ -44,6 +45,11 @@ export default async function AppAdminPage() {
       title="Ops console"
       description="Clear moderation, see brief invites for manual creator outreach, verify organisations, resolve disputes and manage platform access."
       width="wide"
+      actions={
+        <ButtonLink href="/app/admin/commission" variant="secondary" size="sm">
+          Commission &amp; revenue
+        </ButtonLink>
+      }
     >
       <AdminOps
         pending={pending}
