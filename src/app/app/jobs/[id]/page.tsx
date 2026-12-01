@@ -40,7 +40,6 @@ import { Input, TextArea, Label } from "@/components/ui/field";
 import { ActionForm } from "@/components/ui/action-form";
 import { WorkStatus } from "@/components/work/work-status";
 import { TermDetails } from "@/components/ui/term-details";
-import { splitFee } from "@/domains/payments";
 import { EmptyState } from "@/components/ui/panel";
 import { ApiError } from "@/lib/nest";
 
@@ -167,10 +166,6 @@ export default async function JobDetailPage({
     (invitation) =>
       invitation.creatorProfileId === ctx.creatorProfile!.id,
   );
-  const latestOffer = myApp?.offers[0];
-  const offerSplit = latestOffer
-    ? splitFee(Number(latestOffer.amount))
-    : null;
 
   const summary: { label: string; value: string; icon: LucideIcon }[] = [
     {
@@ -462,15 +457,12 @@ export default async function JobDetailPage({
                       <p className="mt-1 text-xs text-[var(--text-muted)]">
                         {humanize(String(myApp.offers[0].status))}
                       </p>
-                      {offerSplit ? (
-                        <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
-                          Woosh platform fee{" "}
-                          {offerSplit.platformFee.toLocaleString()}{" "}
-                          {myApp.offers[0].currency} · estimated creator net{" "}
-                          {offerSplit.net.toLocaleString()}{" "}
-                          {myApp.offers[0].currency}
-                        </p>
-                      ) : null}
+                      <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
+                        {myApp.offers[0].status === "AGREED"
+                          ? "Paid to you in full."
+                          : "If agreed, this is paid to you in full."}{" "}
+                        Woosh doesn&apos;t deduct a fee from creators.
+                      </p>
                     </div>
                   ) : null}
                 </div>

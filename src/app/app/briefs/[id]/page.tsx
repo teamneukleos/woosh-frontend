@@ -32,6 +32,14 @@ import { VerifiedCheck } from "@/components/ui/verified-check";
 import { formatHandle } from "@/lib/handle";
 import { ChannelMark } from "@/components/ui/social-icon";
 import { BriefInvitePanel } from "@/components/briefs/brief-invite-panel";
+import { ApplicationDecisionActions } from "@/components/briefs/application-decision-actions";
+import { PaymentBreakdown } from "@/components/payments/payment-breakdown";
+import {
+  acceptConfirmMessage,
+  formatCommissionRate,
+  formatMoney,
+} from "@/domains/payments/breakdown";
+import { getWalletBalance } from "@/domains/payments/wallet";
 
 function statusTone(status: string) {
   if (status === "OPEN") return "teal" as const;
@@ -64,6 +72,11 @@ export default async function BriefDetailPage({
     ["DRAFT", "PENDING_MODERATION", "OPEN", "SELECTING"].includes(brief.status);
   const replacement = replacementView(brief);
   const isReplacement = Boolean(brief.duplicatedFromId);
+  // Only to warn before accepting; the backend enforces funds. Roles that cannot read the
+  // wallet simply see no warning.
+  const wallet = canManageBrief
+    ? await getWalletBalance(brief.brand.id).catch(() => null)
+    : null;
 
   return (
     <AppPage
@@ -175,6 +188,13 @@ export default async function BriefDetailPage({
         <h2 className="text-[0.9375rem] font-semibold tracking-[-0.015em] text-[var(--woosh-navy)]">
           Applicants pipeline
         </h2>
+        {canManageBrief && brief.commissionRateBps != null ? (
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Accepting a creator reserves their compensation plus Woosh
+            commission ({formatCommissionRate(brief.commissionRateBps)}) from
+            the brand wallet.
+          </p>
+        ) : null}
 
         {brief.applications.length ? (
           <ul className="mt-4 grid gap-4">
@@ -253,46 +273,60 @@ export default async function BriefDetailPage({
                     </div>
 
                     <div className="flex min-w-0 flex-wrap gap-2">
-                      {canManageBrief
-                        ? (["shortlist", "decline", "accept"] as const).map(
-                            (action) => (
-                              <ActionForm
-                                key={action}
-                                action={pipelineAction}
-                                successTitle={
-                                  action === "shortlist"
-                                    ? "Creator shortlisted"
-                                    : action === "decline"
-                                      ? "Application declined"
-                                      : "Application accepted"
+                      {canManageBrief ? (
+                        <ApplicationDecisionActions
+                          applicationId={app.id}
+                          status={app.status}
+                          action={pipelineAction}
+                          acceptConfirmMessage={
+                            app.brandPayment?.basis === "quote" &&
+                            !app.brandPayment.awaitingAgreement
+                              ? acceptConfirmMessage(app.brandPayment)
+                              : undefined
+                          }
+                          acceptExpected={
+                            app.brandPayment?.basis === "quote" &&
+                            !app.brandPayment.awaitingAgreement
+                              ? {
+                                  total: app.brandPayment.total,
+                                  commissionRateBps:
+                                    app.brandPayment.commissionRateBps,
                                 }
-                              >
-                                <input
-                                  type="hidden"
-                                  name="applicationId"
-                                  value={app.id}
-                                />
-                                <input type="hidden" name="action" value={action} />
-                                <Button
-                                  type="submit"
-                                  size="sm"
-                                  variant={
-                                    action === "accept"
-                                      ? "primary"
-                                      : action === "decline"
-                                        ? "ghost"
-                                        : "secondary"
-                                  }
-                                  className="capitalize"
-                                >
-                                  {action}
-                                </Button>
-                              </ActionForm>
-                            ),
-                          )
-                        : null}
+                              : undefined
+                          }
+                        />
+                      ) : null}
                     </div>
                   </div>
+
+                  {(canManageBrief || isOps) && app.brandPayment ? (
+                    <PaymentBreakdown
+                      className="mt-4 max-w-md"
+                      breakdown={app.brandPayment}
+                      note={
+                        app.brandPayment.basis === "reserved" ? (
+                          "Reserved from the brand wallet when this creator was accepted."
+                        ) : app.brandPayment.awaitingAgreement ? (
+                          "Based on the latest offer. The creator must agree it before you can accept."
+                        ) : wallet &&
+                          wallet.balance < app.brandPayment.total ? (
+                          <>
+                            The wallet holds{" "}
+                            {formatMoney(wallet.balance, app.brandPayment.currency)}.{" "}
+                            <Link
+                              href="/app/payments"
+                              className="font-semibold text-[var(--woosh-blue)]"
+                            >
+                              Top up
+                            </Link>{" "}
+                            before accepting.
+                          </>
+                        ) : (
+                          "Reserved from the brand wallet when you accept."
+                        )
+                      }
+                    />
+                  ) : null}
 
                   {canManageBrief ? (
                     <>

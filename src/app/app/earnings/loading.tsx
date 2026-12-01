@@ -75,9 +75,9 @@ function PaymentPlaceholder({ details = false }: { details?: boolean }) {
         </div>
       </div>
 
-      {/* Gross, Platform fee, Your net, Release / Released / Paid */}
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--woosh-border)] bg-[var(--woosh-border)] md:grid-cols-4">
-        {["w-10", "w-20", "w-14", "w-14"].map((width, index) => (
+      {/* Your compensation, Release / Released / Paid */}
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--woosh-border)] bg-[var(--woosh-border)]">
+        {["w-24", "w-14"].map((width, index) => (
           <div key={index} className="min-w-0 bg-white p-4">
             <Skeleton className={`my-0.5 h-3 ${width} ${PULSE}`} />
             <Skeleton className={`mt-2.5 mb-1 h-4 w-24 max-w-full ${PULSE}`} />

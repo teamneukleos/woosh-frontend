@@ -81,6 +81,19 @@ export function MessageBubbles({
                   </Button>
                 </ActionForm>
               ) : null}
+              {message.isSystem &&
+              message.offer &&
+              viewerSide === "brand" &&
+              canAcceptThreadOffer(message.offer, {
+                userId: currentUserId,
+                side: viewerSide,
+              }) ? (
+                <p className="mt-1 text-[0.6875rem]">
+                  Agreeing sets the creator&apos;s compensation. Woosh commission
+                  is added when you accept the creator, and you see the total
+                  first.
+                </p>
+              ) : null}
               {message.isSystem ? null : (
                 <time
                   dateTime={message.createdAt.toISOString()}

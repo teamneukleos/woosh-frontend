@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import type { BrandPaymentBreakdown } from "./breakdown";
 import { asDate } from "@/lib/nest";
 import { isEarningsStage, type EarningsStage } from "./earnings";
 
@@ -9,7 +10,10 @@ type NestObligation = {
   releaseAt?: string | Date | null;
   deliverables?: Array<{ id: string; title: string; state: string }>;
   grossAmount: number;
-  platformFee: number;
+  /** Woosh commission. Brand responses only: the API never sends it to creators. */
+  platformFee?: number;
+  /** Brand responses only: compensation + Woosh commission = total reserved. */
+  brandBreakdown?: BrandPaymentBreakdown;
   netAmount: number;
   currency: string;
   availableAt: string | Date | null;

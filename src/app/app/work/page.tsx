@@ -18,7 +18,6 @@ import {
   startDeliverableAction,
   withdrawApplicationAction,
 } from "@/app/actions";
-import { splitFee } from "@/domains/payments";
 
 const STROKE = { light: 1.25, regular: 1.5 } as const;
 
@@ -52,11 +51,6 @@ const KIND_ICON: Record<string, LucideIcon> = {
 type WorkItem = Awaited<ReturnType<typeof getCreatorWorkHub>>["active"][number];
 
 function WorkCard({ item, muted = false }: { item: WorkItem; muted?: boolean }) {
-  const offerSplit =
-    item.kind === "application" && item.offer
-      ? splitFee(item.offer.amount)
-      : null;
-
   const hasActions =
     (item.kind === "invitation" && item.actionRequired) ||
     (item.kind === "application" && !!item.offer?.incoming) ||
@@ -125,11 +119,10 @@ function WorkCard({ item, muted = false }: { item: WorkItem; muted?: boolean }) 
           </p>
         </div>
       ) : null}
-      {item.kind === "application" && item.offer && offerSplit ? (
+      {item.kind === "application" && item.offer ? (
         <p className="mx-5 mb-4 text-sm text-[var(--text-secondary)] sm:mx-6">
-          Gross {item.offer.amount.toLocaleString()} {item.offer.currency} ·
-          Woosh platform fee {offerSplit.platformFee.toLocaleString()} · your
-          estimated net {offerSplit.net.toLocaleString()}
+          Offer {item.offer.amount.toLocaleString()} {item.offer.currency} ·
+          paid to you in full if agreed
         </p>
       ) : null}
 

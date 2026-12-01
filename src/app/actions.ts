@@ -34,6 +34,7 @@ import {
   shortlist,
   decline,
   acceptApplication,
+  acceptExpectationFromForm,
 } from "@/domains/marketplace/selection";
 import { counterOffer, acceptOffer } from "@/domains/commercial/offers";
 import { sendMessage } from "@/domains/messaging/threads";
@@ -115,6 +116,10 @@ import {
   updateNotificationPreferences,
 } from "@/domains/identity/account-settings";
 import { replayPaystackWebhook } from "@/domains/payments/webhooks";
+import {
+  parseCommissionPercent,
+  updateCommissionRate,
+} from "@/domains/payments/commission";
 import { verifyAndSavePayoutAccount } from "@/domains/payments/payout-account";
 import {
   createPaymentDispute,
@@ -476,10 +481,18 @@ export async function pipelineAction(formData: FormData) {
 
   if (action === "accept") {
     try {
-      await acceptApplication(applicationId, user.id!);
+      await acceptApplication(
+        applicationId,
+        user.id!,
+        acceptExpectationFromForm(formData),
+      );
     } catch (error) {
       const failure = expectedActionFailure(error, "Couldn't accept application");
-      if (failure) return failure;
+      if (failure) {
+        // Show the current amounts straight away (e.g. after a 409 "amount changed").
+        revalidatePath("/app/briefs", "layout");
+        return failure;
+      }
       throw error;
     }
   }
@@ -1261,6 +1274,31 @@ export async function replayPaystackWebhookAction(formData: FormData) {
   const user = await requireUser();
   await replayPaystackWebhook(String(formData.get("eventId") ?? ""), user.id!);
   revalidatePath("/app/admin");
+}
+
+/**
+ * Platform admin: sets the global Woosh commission for hires accepted from now on.
+ * The backend enforces admin access and validation; this only pre-checks the input.
+ */
+export async function updateCommissionRateAction(formData: FormData) {
+  await requireUser();
+  const ratePercent = parseCommissionPercent(formData.get("ratePercent"));
+  if (ratePercent === null) {
+    return {
+      ok: false as const,
+      title: "Couldn't save the rate",
+      message: "Enter a percentage from 0 to 100 with at most two decimal places.",
+    };
+  }
+  try {
+    await updateCommissionRate(ratePercent);
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't save the rate");
+    if (failure) return failure;
+    throw error;
+  }
+  revalidatePath("/app/admin");
+  revalidatePath("/app/admin/commission");
 }
 
 export async function requestPasswordResetAction(
