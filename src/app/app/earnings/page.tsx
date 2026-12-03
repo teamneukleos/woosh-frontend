@@ -481,7 +481,10 @@ export default async function EarningsPage() {
           )}
         </Section>
 
-        <Section title="Statements and receipts">
+        <Section
+          title="Statements and receipts"
+          description="Your compensation, paid to you in full. Woosh doesn't deduct a fee from creators."
+        >
           <div className="border-b border-[var(--woosh-border)] p-5 sm:p-6">
             <ActionForm
               action={createCreatorStatementAction}

@@ -6,7 +6,7 @@ import {
 } from "@/domains/payments/breakdown";
 
 /**
- * Brand-facing cost of one creator hire: compensation + Woosh commission = total.
+ * Brand-facing cost of one creator hire: compensation + Woosh platform fee = total.
  * Renders backend-calculated figures only. Never render this for creators.
  */
 export function PaymentBreakdown({
@@ -27,7 +27,7 @@ export function PaymentBreakdown({
   const rows = [
     { label: "Creator compensation", value: breakdown.creatorCompensation },
     {
-      label: `Woosh commission (${formatCommissionRate(breakdown.commissionRateBps)})`,
+      label: `Woosh platform fee (${formatCommissionRate(breakdown.commissionRateBps)})`,
       value: breakdown.commission,
     },
   ];

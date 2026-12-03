@@ -33,11 +33,10 @@ import { formatHandle } from "@/lib/handle";
 import { ChannelMark } from "@/components/ui/social-icon";
 import { BriefInvitePanel } from "@/components/briefs/brief-invite-panel";
 import { ApplicationDecisionActions } from "@/components/briefs/application-decision-actions";
-import { PaymentBreakdown } from "@/components/payments/payment-breakdown";
+import { ApplicantPricing } from "@/components/payments/applicant-pricing";
 import {
   acceptConfirmMessage,
   formatCommissionRate,
-  formatMoney,
 } from "@/domains/payments/breakdown";
 import { getWalletBalance } from "@/domains/payments/wallet";
 
@@ -190,8 +189,8 @@ export default async function BriefDetailPage({
         </h2>
         {canManageBrief && brief.commissionRateBps != null ? (
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Accepting a creator reserves their compensation plus Woosh
-            commission ({formatCommissionRate(brief.commissionRateBps)}) from
+            Accepting a creator reserves their compensation plus Woosh&apos;s
+            platform fee ({formatCommissionRate(brief.commissionRateBps)}) from
             the brand wallet.
           </p>
         ) : null}
@@ -300,31 +299,10 @@ export default async function BriefDetailPage({
                   </div>
 
                   {(canManageBrief || isOps) && app.brandPayment ? (
-                    <PaymentBreakdown
+                    <ApplicantPricing
                       className="mt-4 max-w-md"
-                      breakdown={app.brandPayment}
-                      note={
-                        app.brandPayment.basis === "reserved" ? (
-                          "Reserved from the brand wallet when this creator was accepted."
-                        ) : app.brandPayment.awaitingAgreement ? (
-                          "Based on the latest offer. The creator must agree it before you can accept."
-                        ) : wallet &&
-                          wallet.balance < app.brandPayment.total ? (
-                          <>
-                            The wallet holds{" "}
-                            {formatMoney(wallet.balance, app.brandPayment.currency)}.{" "}
-                            <Link
-                              href="/app/payments"
-                              className="font-semibold text-[var(--woosh-blue)]"
-                            >
-                              Top up
-                            </Link>{" "}
-                            before accepting.
-                          </>
-                        ) : (
-                          "Reserved from the brand wallet when you accept."
-                        )
-                      }
+                      payment={app.brandPayment}
+                      walletBalance={wallet?.balance ?? null}
                     />
                   ) : null}
 
@@ -347,6 +325,13 @@ export default async function BriefDetailPage({
                           Counter
                         </Button>
                       </ActionForm>
+                      {brief.commissionRateBps != null ? (
+                        <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+                          Offers are the creator&apos;s compensation. Woosh&apos;s
+                          platform fee ({formatCommissionRate(brief.commissionRateBps)})
+                          is added on top once you accept.
+                        </p>
+                      ) : null}
 
                       {/* Same rule as the backend: only the other party can agree to an open offer. */}
                       {app.offers[0] &&

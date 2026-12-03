@@ -1,6 +1,7 @@
 import { cn } from "@/lib/cn";
 import { acceptOfferAction } from "@/app/actions";
 import { ActionForm } from "@/components/ui/action-form";
+import { formatCommissionRate } from "@/domains/payments/breakdown";
 import { Button } from "@/components/ui/button";
 import {
   canAcceptThreadOffer,
@@ -24,10 +25,13 @@ export function MessageBubbles({
   messages,
   currentUserId,
   viewerSide = null,
+  commissionRateBps = null,
 }: {
   messages: BubbleMessage[];
   currentUserId: string;
   viewerSide?: ThreadViewerSide;
+  /** Brand viewers only: the current Woosh platform fee rate (basis points). */
+  commissionRateBps?: number | null;
 }) {
   if (!messages.length) {
     return (
@@ -89,9 +93,13 @@ export function MessageBubbles({
                 side: viewerSide,
               }) ? (
                 <p className="mt-1 text-[0.6875rem]">
-                  Agreeing sets the creator&apos;s compensation. Woosh commission
-                  is added when you accept the creator, and you see the total
-                  first.
+                  Agreeing sets the creator&apos;s compensation. Woosh&apos;s
+                  platform fee
+                  {commissionRateBps != null
+                    ? ` (${formatCommissionRate(commissionRateBps)} today)`
+                    : ""}{" "}
+                  is added on top when you accept the creator, and you see the
+                  total first.
                 </p>
               ) : null}
               {message.isSystem ? null : (

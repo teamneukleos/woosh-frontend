@@ -34,7 +34,7 @@ function ControlPlaceholder({ height = "h-11 sm:h-9" }: { height?: string }) {
   );
 }
 
-// Payment obligations: Campaign, Creator, Compensation, Commission, Total, Release, Status, (action).
+// Payment obligations: Campaign, Creator, Compensation, Platform fee, Total, Release, Status, (action).
 const HEADINGS = ["w-16", "w-14", "w-20", "w-20", "w-16", "w-14", "w-12"];
 const ROWS = [
   { campaign: "w-36", creator: "w-24" },

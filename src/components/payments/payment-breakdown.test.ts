@@ -20,7 +20,7 @@ describe("PaymentBreakdown", () => {
     });
     expect(html).toContain("Creator compensation");
     expect(html).toContain("₦100,000");
-    expect(html).toContain("Woosh commission (10%)");
+    expect(html).toContain("Woosh platform fee (10%)");
     expect(html).toContain("₦10,000");
     expect(html).toContain("Total payable");
     expect(html).toContain("₦110,000");
@@ -37,7 +37,7 @@ describe("PaymentBreakdown", () => {
         total: 250000,
       },
     });
-    expect(html).toContain("Woosh commission (0%)");
+    expect(html).toContain("Woosh platform fee (0%)");
     expect(html).toContain("₦0");
     expect(html.match(/₦250,000/g)).toHaveLength(2);
   });

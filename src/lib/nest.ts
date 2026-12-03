@@ -2,10 +2,24 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Machine-readable reason from the backend, e.g. "INSUFFICIENT_FUNDS". */
+    public code?: string,
+    /** Structured figures the backend sent with the refusal. */
+    public details?: unknown,
   ) {
     super(message);
     this.name = "ApiError";
   }
+}
+
+/** The backend's optional `code` and `details` on an error response. */
+function errorExtras(body: unknown): [string | undefined, unknown] {
+  if (!body || typeof body !== "object") return [undefined, undefined];
+  const record = body as { code?: unknown; details?: unknown };
+  return [
+    typeof record.code === "string" ? record.code : undefined,
+    record.details,
+  ];
 }
 
 export type NestTokens = {
@@ -103,7 +117,11 @@ export async function nestRequest<T>(
     }
   }
   if (!response.ok) {
-    throw new ApiError(response.status, nestErrorMessage(parsed, response.status));
+    throw new ApiError(
+      response.status,
+      nestErrorMessage(parsed, response.status),
+      ...errorExtras(parsed),
+    );
   }
   return parsed as T;
 }
@@ -140,7 +158,11 @@ export async function nestRequestBytes(
     } catch {
       /* keep raw text */
     }
-    throw new ApiError(response.status, nestErrorMessage(parsed, response.status));
+    throw new ApiError(
+      response.status,
+      nestErrorMessage(parsed, response.status),
+      ...errorExtras(parsed),
+    );
   }
   return {
     buffer,

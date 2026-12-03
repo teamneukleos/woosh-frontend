@@ -6,7 +6,9 @@ vi.mock("@/lib/api", () => ({ api: mocks.api }));
 import { acceptApplication, acceptExpectationFromForm } from "./selection";
 
 describe("accept with the confirmed amount", () => {
-  beforeEach(() => mocks.api.mockReset());
+  beforeEach(() => {
+    mocks.api.mockReset();
+  });
 
   it("sends what the brand confirmed", async () => {
     await acceptApplication("app_1", "u1", {

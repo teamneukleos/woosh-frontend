@@ -31,6 +31,7 @@ export default async function EditBriefPage({
   return (
     <BriefComposer
       brandId={brief.brandId}
+      commissionRateBps={brief.commissionRateBps ?? null}
       draft={{
         id: brief.id,
         updatedAt: brief.updatedAt ?? "",

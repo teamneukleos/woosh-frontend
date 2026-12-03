@@ -10,9 +10,9 @@ type NestObligation = {
   releaseAt?: string | Date | null;
   deliverables?: Array<{ id: string; title: string; state: string }>;
   grossAmount: number;
-  /** Woosh commission. Brand responses only: the API never sends it to creators. */
+  /** Woosh platform fee. Brand responses only: the API never sends it to creators. */
   platformFee?: number;
-  /** Brand responses only: compensation + Woosh commission = total reserved. */
+  /** Brand responses only: compensation + platform fee = total reserved. */
   brandBreakdown?: BrandPaymentBreakdown;
   netAmount: number;
   currency: string;

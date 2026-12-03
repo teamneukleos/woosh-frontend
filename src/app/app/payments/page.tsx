@@ -26,7 +26,7 @@ import {
 /** Plain-language names for the brand's ledger rows. */
 const LEDGER_LABEL: Record<string, string> = {
   COLLECTION: "Wallet top-up",
-  ADJUSTMENT: "Reserved on accept (compensation + commission)",
+  ADJUSTMENT: "Reserved on accept (compensation + platform fee)",
   PAYOUT: "Creator payout",
   REFUND: "Refund to wallet",
 };
@@ -61,7 +61,7 @@ export default async function PaymentsPage({
     .filter((o) =>
       ["COMMITTED", "APPROVED", "PROCESSING", "PAID"].includes(o.status),
     )
-    // The backend's reserved total per hire: compensation + Woosh commission.
+    // The backend's reserved total per hire: compensation + platform fee.
     .reduce(
       (sum, o) => sum + (o.brandBreakdown?.total ?? Number(o.grossAmount)),
       0,
@@ -81,7 +81,7 @@ export default async function PaymentsPage({
     <AppPage
         eyebrow={ctx.kind === "agency" ? "Finance" : "Payments"}
         title={ctx.kind === "agency" ? "Finance" : "Payments"}
-        description="Put money on the wallet before you pick anyone. Accepting a creator reserves their compensation plus Woosh commission. Paystack processing is separate."
+        description="Put money on the wallet before you pick anyone. Accepting a creator reserves their compensation plus Woosh's platform fee. Paystack processing is separate."
     >
       {params.funded === "1" ? (
         <Panel className="border-[var(--woosh-teal)]/40 bg-[var(--woosh-teal)]/10">
@@ -102,7 +102,7 @@ export default async function PaymentsPage({
         <Stat
           label="Committed"
           value={`₦${committed.toLocaleString()}`}
-          hint="Compensation + Woosh commission"
+          hint="Compensation + platform fee"
         />
         <Stat
           label="Paid out"
@@ -134,7 +134,7 @@ export default async function PaymentsPage({
         <p className="mt-3 text-xs text-[var(--woosh-dull)]/65">
           Card uses Paystack Checkout. Bank transfer uses a dedicated NUBAN for
           this brand only. Accepting a creator reserves their compensation
-          plus Woosh commission from this wallet; you see the full amount
+          plus Woosh&apos;s platform fee from this wallet; you see the full amount
           before you accept.
         </p>
       </Panel>
@@ -146,7 +146,7 @@ export default async function PaymentsPage({
               <TH>Campaign</TH>
               <TH>Creator</TH>
               <TH>Creator compensation</TH>
-              <TH>Woosh commission</TH>
+              <TH>Platform fee</TH>
               <TH>Total reserved</TH>
               <TH>Release</TH>
               <TH>Status</TH>
@@ -242,7 +242,10 @@ export default async function PaymentsPage({
         ) : <p className="text-sm text-[var(--woosh-dull)]/70">No ledger activity yet.</p>}
       </Panel>
 
-      <Panel title="Receipts">
+      <Panel
+        title="Receipts"
+        description="Each receipt itemises the creator's compensation, Woosh's platform fee at the rate agreed when you accepted, and the total you paid."
+      >
         {documents.length ? (
           <ul className="grid gap-2">
             {documents.map((document) => (
