@@ -125,9 +125,9 @@ function StatCell({
   noteClassName?: string;
 }) {
   return (
-    <div className="flex min-h-[132px] min-w-0 flex-col gap-3 bg-white p-5">
+    <div className="flex min-h-[132px] min-w-0 flex-col gap-3 bg-white p-4 sm:p-5">
       <p className="text-sm font-medium text-[var(--text-muted)]">{label}</p>
-      <p className="break-words text-2xl font-semibold tracking-tight tabular-nums text-[var(--woosh-navy)] sm:text-3xl">
+      <p className="break-words text-xl font-semibold tracking-tight tabular-nums text-[var(--woosh-navy)] sm:text-2xl lg:text-3xl">
         {value}
       </p>
       {note ? (
@@ -531,7 +531,7 @@ export default async function EarningsPage() {
                   max={12}
                 />
               </Label>
-              <Button type="submit" variant="secondary">
+              <Button type="submit" size="control" variant="secondary">
                 Generate monthly statement
               </Button>
             </ActionForm>

@@ -160,7 +160,7 @@ function FeaturedJob({ job, tag }: { job: Job; tag: Tag }) {
             ) : null}
           </div>
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-6 md:justify-end">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 md:justify-end">
           <Rate job={job} large />
           <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--woosh-blue)]">
             View brief

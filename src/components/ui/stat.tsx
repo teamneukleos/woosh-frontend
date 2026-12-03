@@ -16,7 +16,7 @@ export function Stat({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-[var(--radius-surface)] border p-4",
+        "relative min-w-0 overflow-hidden rounded-[var(--radius-surface)] border p-4",
         tone === "default" && "border-[var(--woosh-border)] bg-white",
         tone === "accent" &&
           "border-[var(--woosh-blue)]/12 bg-[var(--accent-soft)]",
@@ -34,7 +34,7 @@ export function Stat({
       </p>
       <p
         className={cn(
-          "mt-1.5 text-2xl font-semibold tracking-[-0.03em]",
+          "mt-1.5 break-words text-xl font-semibold tracking-[-0.03em] sm:text-2xl",
           tone === "brand" ? "text-white" : "text-[var(--text-strong)]",
         )}
       >

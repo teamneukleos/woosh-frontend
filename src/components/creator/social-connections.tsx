@@ -132,7 +132,7 @@ export function SocialConnections({
                       name="socialAccountId"
                       value={connected.id}
                     />
-                    <Button type="submit" size="sm" variant="ghost">
+                    <Button type="submit" size="sm" variant="secondary">
                       Refresh
                     </Button>
                   </ActionForm>

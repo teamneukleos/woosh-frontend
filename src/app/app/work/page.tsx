@@ -134,11 +134,11 @@ function WorkCard({ item, muted = false }: { item: WorkItem; muted?: boolean }) 
               <ActionForm
                 action={declineInvitationAction}
                 successTitle="Invitation declined"
-                className="grid w-full min-w-0 gap-2 sm:flex"
+                className="grid w-full min-w-0 gap-2 sm:flex sm:items-center"
               >
                 <input type="hidden" name="invitationId" value={item.id} />
                 <Input name="reason" placeholder="Reason (optional)" />
-                <Button type="submit" variant="ghost">
+                <Button type="submit" size="control" variant="danger-outline">
                   Decline
                 </Button>
               </ActionForm>
@@ -160,10 +160,11 @@ function WorkCard({ item, muted = false }: { item: WorkItem; muted?: boolean }) 
               <ActionForm
                 action={counterOfferAction}
                 successTitle="Counter-offer sent"
-                className="grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap"
+                className="grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap sm:items-center"
               >
                 <input type="hidden" name="applicationId" value={item.id} />
                 <Input
+                  className="sm:max-w-[220px]"
                   name="amount"
                   type="number"
                   min={1}
@@ -171,7 +172,7 @@ function WorkCard({ item, muted = false }: { item: WorkItem; muted?: boolean }) 
                   aria-label="Counter-offer amount"
                   placeholder="Counter amount"
                 />
-                <Button type="submit" variant="secondary">
+                <Button type="submit" size="control" variant="secondary">
                   Counter
                 </Button>
               </ActionForm>
@@ -183,11 +184,11 @@ function WorkCard({ item, muted = false }: { item: WorkItem; muted?: boolean }) 
             <ActionForm
               action={withdrawApplicationAction}
               successTitle="Application withdrawn"
-              className="grid w-full min-w-0 gap-2 sm:flex sm:flex-wrap"
+              className="grid w-full min-w-0 gap-2 sm:flex sm:items-center"
             >
               <input type="hidden" name="applicationId" value={item.id} />
               <Input name="reason" placeholder="Reason (optional)" />
-              <Button type="submit" variant="ghost">
+              <Button type="submit" size="control" variant="danger-outline">
                 Withdraw
               </Button>
             </ActionForm>
@@ -372,7 +373,12 @@ export default async function WorkPage({
                 <option value="30-days">Next 30 days</option>
               </Select>
             </Label>
-            <Button type="submit" variant="secondary" className="self-end">
+            <Button
+              type="submit"
+              size="control"
+              variant="secondary"
+              className="self-end"
+            >
               Filter
             </Button>
           </form>

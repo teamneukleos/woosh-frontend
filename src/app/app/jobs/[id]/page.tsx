@@ -431,7 +431,7 @@ export default async function JobDetailPage({
                       value={myInvite.id}
                     />
                     <Input name="reason" placeholder="Reason (optional)" />
-                    <Button type="submit" variant="ghost">
+                    <Button type="submit" size="control" variant="danger-outline">
                       Decline invitation
                     </Button>
                   </ActionForm>
@@ -480,7 +480,7 @@ export default async function JobDetailPage({
                         name="offerId"
                         value={myApp.offers[0].id}
                       />
-                      <Button type="submit" size="sm" className="w-full">
+                      <Button type="submit" size="control" className="w-full">
                         Accept offer
                       </Button>
                     </ActionForm>
@@ -502,7 +502,7 @@ export default async function JobDetailPage({
                         required
                         placeholder="Counter amount"
                       />
-                      <Button type="submit" size="sm" variant="secondary">
+                      <Button type="submit" size="control" variant="secondary">
                         Counter
                       </Button>
                     </ActionForm>
@@ -521,7 +521,7 @@ export default async function JobDetailPage({
                       value={myApp.id}
                     />
                     <Input name="reason" placeholder="Reason (optional)" />
-                    <Button type="submit" size="sm" variant="ghost">
+                    <Button type="submit" size="control" variant="danger-outline">
                       Withdraw application
                     </Button>
                   </ActionForm>
@@ -582,7 +582,7 @@ export default async function JobDetailPage({
                       value={myInvite.id}
                     />
                     <Input name="reason" placeholder="Reason (optional)" />
-                    <Button type="submit" variant="ghost">
+                    <Button type="submit" size="control" variant="danger-outline">
                       Decline invitation
                     </Button>
                   </ActionForm>

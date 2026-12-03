@@ -106,7 +106,7 @@ export default function CreatorsLoading() {
         <Skeleton className={`my-[3px] h-3.5 w-48 ${PULSE}`} />
 
         {/* Creator grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }, (_, index) => (
             <CreatorCardPlaceholder key={index} />
           ))}
