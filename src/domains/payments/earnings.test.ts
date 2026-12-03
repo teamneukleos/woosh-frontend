@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeEarnings } from "./earnings";
+import { EARNINGS_STAGE_LABEL, summarizeEarnings } from "./earnings";
 
 const entry = (stage: string, netAmount: number) => ({ stage, netAmount });
 
@@ -17,6 +17,7 @@ describe("summarizeEarnings", () => {
     expect(totals).toEqual({
       reserved: 10_000,
       pending: 20_000,
+      ready: 0,
       processing: 30_000,
       paid: 45_000,
       attention: 7_000,
@@ -35,5 +36,16 @@ describe("summarizeEarnings", () => {
   it("ignores unknown stages instead of counting them as paid", () => {
     const totals = summarizeEarnings([entry("mystery", 9_000)]);
     expect(Object.values(totals).every((value) => value === 0)).toBe(true);
+  });
+
+  it("totals ready-to-withdraw earnings on their own (temporary testing stage)", () => {
+    const totals = summarizeEarnings([
+      entry("ready", 12_000),
+      entry("processing", 3_000),
+    ]);
+    expect(totals.ready).toBe(12_000);
+    expect(totals.processing).toBe(3_000);
+    expect(EARNINGS_STAGE_LABEL.ready).toBe("Ready to withdraw");
+    expect(EARNINGS_STAGE_LABEL.processing).toBe("Processing");
   });
 });

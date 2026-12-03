@@ -43,7 +43,7 @@ import {
   requestRevision,
   approveDeliverable,
 } from "@/domains/campaign/deliverables";
-import { initiatePayout } from "@/domains/payments/ledger";
+import { initiatePayout, withdrawEarning } from "@/domains/payments/ledger";
 import {
   approveBrief,
   rejectBrief,
@@ -1180,6 +1180,30 @@ export async function savePayoutAccountAction(formData: FormData) {
   });
 
   revalidatePath("/app/profile");
+  revalidatePath("/app/earnings");
+}
+
+/**
+ * TEMPORARY (immediate-withdrawal testing): the creator withdraws one released payment.
+ * The backend enforces ownership and every payout safeguard; refusals come back as a
+ * readable message.
+ */
+export async function withdrawEarningAction(formData: FormData) {
+  await requireUser();
+  const obligationId = String(formData.get("obligationId") ?? "").trim();
+  if (!obligationId) {
+    return { ok: false as const, title: "Couldn't withdraw", message: "Missing payment." };
+  }
+  try {
+    await withdrawEarning(obligationId);
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't withdraw");
+    if (failure) {
+      revalidatePath("/app/earnings");
+      return failure;
+    }
+    throw error;
+  }
   revalidatePath("/app/earnings");
 }
 

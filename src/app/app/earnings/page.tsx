@@ -23,7 +23,9 @@ import {
   createCreatorStatementAction,
   createPaymentDisputeAction,
   savePayoutAccountAction,
+  withdrawEarningAction,
 } from "@/app/actions";
+import { WithdrawEarningForm } from "@/components/payments/withdraw-earning-form";
 import { AppPage } from "@/components/ui/app-page";
 import { EmptyState } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
@@ -159,7 +161,7 @@ function Disclosure({
 
 function releaseHeading(stage: EarningsStage) {
   if (stage === "paid") return "Paid";
-  if (stage === "processing") return "Released";
+  if (stage === "processing" || stage === "ready") return "Released";
   return "Release";
 }
 
@@ -234,6 +236,15 @@ export default async function EarningsPage() {
             }
           />
         </section>
+        {totals.ready > 0 ? (
+          <p className="rounded-xl border border-[var(--woosh-teal)]/40 bg-[var(--woosh-teal)]/10 px-4 py-3 text-sm text-[var(--text-secondary)]">
+            <span className="font-semibold text-[var(--woosh-navy)]">
+              ₦{totals.ready.toLocaleString()} ready to withdraw.
+            </span>{" "}
+            Use Withdraw on the payment below to send it to your verified bank
+            account.
+          </p>
+        ) : null}
         {totals.reserved > 0 ? (
           <p className="rounded-xl border border-[var(--woosh-border)] bg-white px-4 py-3 text-sm text-[var(--text-secondary)]">
             <span className="font-semibold text-[var(--woosh-navy)]">
@@ -390,6 +401,15 @@ export default async function EarningsPage() {
                         </dd>
                       </div>
                     </dl>
+
+                    {item.canWithdraw ? (
+                      <WithdrawEarningForm
+                        obligationId={item.id}
+                        amount={Number(item.netAmount)}
+                        currency={item.currency}
+                        action={withdrawEarningAction}
+                      />
+                    ) : null}
 
                     {item.failureReason ? (
                       <div className="flex items-start gap-2.5 rounded-xl border border-[var(--danger)]/15 bg-[var(--danger-soft)] px-4 py-3 text-sm text-[var(--danger)]">
