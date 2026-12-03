@@ -13,7 +13,7 @@ export function CampaignHeader({
   agreedRate: number;
   currency: string;
   termsAcceptedAt?: Date | null;
-  /** Brand view only: compensation + Woosh commission reserved for this hire. */
+  /** Brand view only: compensation + platform fee reserved for this hire. */
   brandPayment?: BrandPaymentBreakdown | null;
 }) {
   return (

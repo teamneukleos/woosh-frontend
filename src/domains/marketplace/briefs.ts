@@ -3,7 +3,10 @@ import { api } from "@/lib/api";
 import { asDate } from "@/lib/nest";
 import type { SocialChannel } from "@/lib/enums";
 import type { BriefLink } from "@/domains/marketplace/brief-replacement";
-import type { BrandPaymentBreakdown } from "@/domains/payments/breakdown";
+import type {
+  ApplicationQuote,
+  BrandPaymentBreakdown,
+} from "@/domains/payments/breakdown";
 
 const briefSchema = z.object({
   brandId: z.string().min(1),
@@ -178,6 +181,8 @@ export type BrandApplication = {
     avatarStatus?: string;
   };
   brief: { id: string; title: string; status: string };
+  /** What accepting this creator would reserve, calculated by the backend. */
+  brandPayment?: ApplicationQuote | null;
 };
 
 export async function listBrandApplications(brandId: string) {

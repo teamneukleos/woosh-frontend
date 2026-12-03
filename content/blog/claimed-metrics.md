@@ -23,6 +23,6 @@ If a channel is missing, it is usually because it is not connected yet. Ask the 
 
 ## How this changes a brief
 
-When you publish a brief, you are looking at people who can prove the account. Selection still happens after you fund the wallet enough to cover the creator rate. Woosh does not add a platform fee on top. Claimed metrics tell you who is in the market. They do not skip the funded brief.
+When you publish a brief, you are looking at people who can prove the account. Selection still happens after you fund the wallet enough to cover the creator rate plus Woosh's platform fee, which you see before you accept. Claimed metrics tell you who is in the market. They do not skip the funded brief.
 
 If you run client work, use an [agency workspace](/for-agencies). If you run your own campaigns, start from [for brands](/for-brands).

@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/nest";
+import { insufficientFundsMessage } from "@/domains/payments/breakdown";
 
 /** What a server action returns for a refusal ActionForm should show as a toast. */
 export type ActionFailure = { ok: false; title?: string; message: string };
@@ -15,11 +16,16 @@ export function expectedActionFailure(
   if (!(error instanceof ApiError) || ![400, 403, 404, 409].includes(error.status)) {
     return null;
   }
+  const insufficient =
+    error.code === "INSUFFICIENT_FUNDS" ||
+    error.message.startsWith("Insufficient brand funds.");
   return {
     ok: false,
-    title: error.message.startsWith("Insufficient brand funds.")
-      ? "Insufficient funds"
-      : title,
-    message: error.message,
+    title: insufficient ? "Insufficient funds" : title,
+    // Backend figures only: balance, total (compensation + platform fee), fee, shortfall.
+    message:
+      (error.code === "INSUFFICIENT_FUNDS"
+        ? insufficientFundsMessage(error.details)
+        : null) ?? error.message,
   };
 }

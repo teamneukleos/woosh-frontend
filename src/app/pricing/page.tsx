@@ -8,7 +8,7 @@ import { PRICING_FAQS } from "@/lib/pricing";
 export const metadata = pageMetadata({
   title: "Pricing for brands and agencies",
   description:
-    "Creators stay free. Brands and agencies pay for brief volume. Brand lines and client brands keep separate wallets. 0% of the creator rate. Paystack.",
+    "One platform fee per hire, paid by the brand on top of the agreed creator compensation. No subscription. Creators keep their full rate. Paystack.",
   path: "/pricing",
 });
 

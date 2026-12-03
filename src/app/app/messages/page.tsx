@@ -24,6 +24,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { LiveInbox } from "@/components/messages/live-inbox";
 import { LiveThread } from "@/components/messages/live-thread";
+import { getBrandCommissionRateBps } from "@/domains/payments/commission-policy";
 import { MessageComposer } from "@/components/messages/message-composer";
 import { ThreadLoading } from "@/components/messages/thread-loading";
 
@@ -91,7 +92,10 @@ async function ActiveConversation({
   viewerIsCreator: boolean;
   viewerSide: ThreadViewerSide;
 }) {
-  const active = await getConversation(id, userId);
+  const [active, commissionRateBps] = await Promise.all([
+    getConversation(id, userId),
+    viewerSide === "brand" ? getBrandCommissionRateBps() : Promise.resolve(null),
+  ]);
   if (!active) return <ConversationNotFound />;
 
   const activeTitle = conversationTitle(active);
@@ -152,6 +156,7 @@ async function ActiveConversation({
           offer: message.offer ?? null,
         }))}
         viewerSide={viewerSide}
+        commissionRateBps={commissionRateBps}
       />
       <MessageComposer conversationId={active.id} />
     </>

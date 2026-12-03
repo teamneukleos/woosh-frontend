@@ -12,7 +12,7 @@ import { breadcrumbSchema, faqSchemaFrom } from "@/lib/seo-schema";
 export const metadata = pageMetadata({
   title: "Claim the handle. Get paid.",
   description:
-    "Connect Instagram, TikTok and YouTube. Package what you sell. Get paid to a verified NUBAN. Zero platform fee. No public ratings.",
+    "Connect Instagram, TikTok and YouTube. Package what you sell. Get paid to a verified NUBAN. Nothing taken from your rate. No public ratings.",
   path: "/for-creators",
 });
 
@@ -35,7 +35,7 @@ const path = [
   {
     n: "04",
     title: "See the money before you say yes",
-    body: "Woosh takes 0% platform fee. The rate you accept is what we pay out (Paystack processing is separate). No public scoreboard.",
+    body: "Woosh takes nothing from your rate. The rate you accept is what we pay out (Paystack processing is separate). No public scoreboard.",
   },
   {
     n: "05",
@@ -64,7 +64,7 @@ export default function ForCreatorsPage() {
       <AudienceHero
         kicker="{For creators}"
         title="Your name. Your money. No stars."
-        lede="Connect the apps brands already stalk. Package the work. Collect on Paystack. We take 0%."
+        lede="Connect the apps brands already stalk. Package the work. Collect on Paystack. We take nothing from your rate."
         primaryHref="/register?type=creator"
         primaryLabel="Claim your name"
         secondaryHref="/for-brands"

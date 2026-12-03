@@ -37,8 +37,11 @@ export function LiveThread({
   joinIds,
   variant = "inbox",
   viewerSide = null,
+  commissionRateBps = null,
 }: {
   conversationId: string;
+  /** Brand viewers: the current Woosh platform fee rate, for offer notes. */
+  commissionRateBps?: number | null;
   currentUserId: string;
   viewerSide?: ThreadViewerSide;
   initialMessages: Array<Omit<BubbleMessage, "createdAt"> & { createdAt: string | Date }>;
@@ -73,6 +76,7 @@ export function LiveThread({
       currentUserId={currentUserId}
       messages={messages}
       viewerSide={viewerSide}
+      commissionRateBps={commissionRateBps}
     />
   );
 

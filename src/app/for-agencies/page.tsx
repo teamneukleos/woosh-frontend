@@ -14,7 +14,7 @@ import { breadcrumbSchema, faqSchemaFrom } from "@/lib/seo-schema";
 export const metadata = pageMetadata({
   title: "Every client. Their own money.",
   description:
-    "Switch brand context. Duplicate the brief. Fund that client’s wallet. Zero platform fee. Wallets never mix.",
+    "Switch brand context. Duplicate the brief. Fund that client’s wallet. A clear platform fee per hire. Wallets never mix.",
   path: "/for-agencies",
 });
 
@@ -32,7 +32,7 @@ export default function ForAgenciesPage() {
       <AudienceHero
         kicker="{For agencies}"
         title="Client money does not mix. Ever."
-        lede="Switch the brand. Duplicate the brief. Fund that wallet. Same campaign rules. Separate money. We take 0%."
+        lede="Switch the brand. Duplicate the brief. Fund that wallet. Same campaign rules. Separate money. One clear platform fee per hire."
         primaryHref="/register?type=agency"
         primaryLabel="Sign up"
         secondaryHref="/pricing"

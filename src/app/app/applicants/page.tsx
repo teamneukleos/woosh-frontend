@@ -8,6 +8,7 @@ import { EmptyState, Panel } from "@/components/ui/panel";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
+import { ApplicantPricing } from "@/components/payments/applicant-pricing";
 
 function statusTone(status: string) {
   if (status === "SHORTLISTED") return "blue" as const;
@@ -60,7 +61,7 @@ export default async function ApplicantsPage() {
                         >
                           {application.brief.title}
                         </Link>
-                        {application.proposedRate != null
+                        {application.proposedRate != null && !application.brandPayment
                           ? ` · ${Number(application.proposedRate).toLocaleString()} ${application.currency}`
                           : ""}
                       </p>
@@ -70,6 +71,12 @@ export default async function ApplicantsPage() {
                     {application.status.replaceAll("_", " ")}
                   </Badge>
                 </div>
+                {application.brandPayment ? (
+                  <ApplicantPricing
+                    className="mt-4 max-w-md"
+                    payment={application.brandPayment}
+                  />
+                ) : null}
                 <div className="mt-4">
                   <ButtonLink
                     href={`/app/briefs/${application.brief.id}`}

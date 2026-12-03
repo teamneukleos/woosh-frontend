@@ -31,12 +31,12 @@ describe("brand payment breakdown formatting", () => {
 
   it("states the exact backend total in the accept confirmation", () => {
     expect(acceptConfirmMessage(quote())).toBe(
-      "Accept this creator and reserve ₦110,000 from the brand wallet? That is ₦100,000 creator compensation plus ₦10,000 Woosh commission (10%).",
+      "Accept this creator and reserve ₦110,000 from the brand wallet? That is ₦100,000 creator compensation plus ₦10,000 Woosh platform fee (10%).",
     );
     expect(
       acceptConfirmMessage(
         quote({ commission: 0, commissionRateBps: 0, total: 100000 }),
       ),
-    ).toContain("reserve ₦100,000 from the brand wallet? That is ₦100,000 creator compensation plus ₦0 Woosh commission (0%).");
+    ).toContain("reserve ₦100,000 from the brand wallet? That is ₦100,000 creator compensation plus ₦0 Woosh platform fee (0%).");
   });
 });

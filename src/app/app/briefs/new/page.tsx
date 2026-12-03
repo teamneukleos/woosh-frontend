@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { getWorkspaceContext } from "@/lib/workspace";
 import { BriefComposer } from "@/components/briefs/brief-composer";
 import { hasPermission } from "@/lib/permissions";
+import { getBrandCommissionRateBps } from "@/domains/payments/commission-policy";
 
 export default async function NewBriefPage() {
   const session = await auth();
@@ -18,5 +19,10 @@ export default async function NewBriefPage() {
     redirect("/app/briefs");
   }
 
-  return <BriefComposer brandId={ctx.activeBrandId} />;
+  return (
+    <BriefComposer
+      brandId={ctx.activeBrandId}
+      commissionRateBps={await getBrandCommissionRateBps()}
+    />
+  );
 }

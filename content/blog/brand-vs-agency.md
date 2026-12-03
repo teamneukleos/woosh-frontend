@@ -23,6 +23,6 @@ If you pitch and run campaigns for other companies, use [for agencies](/for-agen
 
 ## What does not change
 
-Claimed socials, NGN on Paystack, and fund-before-select apply in both seats. Creators are paid the agreed rate — Woosh takes 0% platform fee. The campaign still has one thread for drafts and revisions.
+Claimed socials, NGN on Paystack, and fund-before-select apply in both seats. Creators are paid the full agreed rate; Woosh's platform fee is charged to the brand on top and shown before you accept. The campaign still has one thread for drafts and revisions.
 
 The question is only: are you buying for yourself, or buying for clients? Register for the seat you will actually use, then invite teammates instead of sharing a password.

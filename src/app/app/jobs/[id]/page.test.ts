@@ -148,6 +148,6 @@ describe("job detail page", () => {
     expect(html).toContain("If agreed, this is paid to you in full.");
     expect(html.toLowerCase()).not.toContain("platform fee");
     expect(html.toLowerCase()).not.toContain("estimated creator net");
-    expect(html).not.toContain("Woosh commission");
+    expect(html).not.toContain("Woosh platform fee");
   });
 });

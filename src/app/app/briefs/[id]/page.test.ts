@@ -132,13 +132,15 @@ describe("brand brief page payment breakdown", () => {
     );
     const html = await render();
 
-    expect(html).toContain("Woosh commission (10%)");
+    expect(html).toContain("Woosh platform fee (10%)");
     expect(html).toContain("Creator compensation");
     expect(html).toContain("Total payable");
     expect(html).toContain("₦110,000");
     expect(html).toContain("reserves their compensation plus Woosh");
+    expect(html).toContain("Brief rate. Reserved from the brand wallet when you accept.");
+    expect(html).toContain("is added on top once you accept.");
     expect(html).toContain(
-      'data-confirm="Accept this creator and reserve ₦110,000 from the brand wallet? That is ₦100,000 creator compensation plus ₦10,000 Woosh commission (10%)."',
+      'data-confirm="Accept this creator and reserve ₦110,000 from the brand wallet? That is ₦100,000 creator compensation plus ₦10,000 Woosh platform fee (10%)."',
     );
     expect(html).toContain("Reserved from the brand wallet when you accept.");
     expect(html).toContain('name="expectedTotal" value="110000"');
@@ -173,7 +175,11 @@ describe("brand brief page payment breakdown", () => {
       ]),
     );
     const html = await render();
-    expect(html).toContain("The creator must agree it before you can accept.");
+    // Not agreed yet: the policy is explained, but no total is presented.
+    expect(html).toContain("is not agreed yet.");
+    expect(html).toContain("(10% today) is added on top");
+    expect(html).not.toContain("Total payable");
+    expect(html).not.toContain("₦110,000");
     expect(html).not.toContain("data-confirm=\"Accept this creator");
     expect(html).not.toContain('name="expectedTotal"');
   });
@@ -193,13 +199,13 @@ describe("brand brief page payment breakdown", () => {
     );
     const html = await render();
     expect(html).toContain("Reserved from wallet");
-    expect(html).toContain("Woosh commission (0%)");
+    expect(html).toContain("Woosh platform fee (0%)");
   });
 
   it("renders nothing about commission when no breakdown is provided", async () => {
     mocks.getBrief.mockResolvedValue(brief([application("a", "APPLIED", undefined)]));
     const html = await render();
-    expect(html).not.toContain("Woosh commission");
+    expect(html).not.toContain("Woosh platform fee");
     expect(html).not.toContain("data-confirm=\"Accept");
   });
 });

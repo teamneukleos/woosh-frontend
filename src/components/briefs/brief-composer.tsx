@@ -9,6 +9,7 @@ import { Input, Select, TextArea, Label } from "@/components/ui/field";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Checkbox } from "@/components/ui/checkbox-switch";
 import { ActionForm } from "@/components/ui/action-form";
+import { PlatformFeeDisclosure } from "@/components/payments/platform-fee-disclosure";
 import { CREATOR_CATEGORIES } from "@/lib/taxonomy";
 import type { ComposerValues } from "@/domains/marketplace/brief-replacement";
 
@@ -70,9 +71,12 @@ function GroupTitle({ children }: { children: React.ReactNode }) {
 export function BriefComposer({
   brandId,
   draft,
+  commissionRateBps = null,
 }: {
   brandId: string;
   draft?: ComposerDraft;
+  /** Current Woosh platform fee rate (basis points) from the backend; null if unknown. */
+  commissionRateBps?: number | null;
 }) {
   const [step, setStep] = useState(0);
   const initial = draft?.values;
@@ -316,6 +320,10 @@ export function BriefComposer({
                     placeholder="Feed post"
                   />
                 </Label>
+                <PlatformFeeDisclosure
+                  className="sm:col-span-2"
+                  rateBps={commissionRateBps}
+                />
               </div>
 
               <div
@@ -431,6 +439,7 @@ export function BriefComposer({
                       : "Save as draft to continue editing, or publish to open applications (subject to moderation if your org is unverified)."}
                   </p>
                 </div>
+                <PlatformFeeDisclosure rateBps={commissionRateBps} />
                 <ul className="divide-y divide-[var(--woosh-border)] overflow-hidden rounded-xl border border-[var(--woosh-border)]">
                   <li className="flex items-start gap-4 px-4 py-4">
                     <Glyph
