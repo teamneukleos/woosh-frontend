@@ -71,6 +71,7 @@ export function MessageComposer({
       <Button
         type="submit"
         size="icon"
+        className="size-11"
         aria-label="Send message"
         disabled={pending}
       >

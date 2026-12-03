@@ -22,7 +22,10 @@ export function Pagination({
 
   return (
     <nav
-      className={cn("flex items-center justify-between gap-3", className)}
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-x-3 gap-y-2",
+        className,
+      )}
       aria-label="Pagination"
     >
       <p className="text-sm text-[var(--woosh-dull)]/70">

@@ -155,7 +155,7 @@ export function ActionForm({
                 aria-modal="true"
                 aria-labelledby="action-confirm-title"
                 aria-describedby="action-confirm-desc"
-                className="pointer-events-auto w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--surface,white)] p-6 shadow-[0_20px_50px_rgba(15,23,42,0.16)]"
+                className="pointer-events-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--surface,white)] p-5 shadow-[0_20px_50px_rgba(15,23,42,0.16)] sm:p-6"
               >
                 <h3
                   id="action-confirm-title"
@@ -173,7 +173,7 @@ export function ActionForm({
                     : confirmMessage}
                 </p>
 
-                <div className="mt-6 flex items-center justify-end gap-2.5">
+                <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
                   <button
                     type="button"
                     disabled={pending}
@@ -181,7 +181,7 @@ export function ActionForm({
                       setConfirmationOpen(false);
                       setPendingFormData(null);
                     }}
-                    className="rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--woosh-navy)] transition hover:bg-[var(--woosh-mist)] disabled:opacity-50"
+                    className="min-h-10 rounded-lg border border-[var(--border)] bg-transparent px-4 py-2 text-sm font-medium text-[var(--woosh-navy)] transition hover:bg-[var(--woosh-mist)] disabled:opacity-50"
                   >
                     Cancel
                   </button>
@@ -192,7 +192,7 @@ export function ActionForm({
                     onClick={() => {
                       if (pendingFormData) executeAction(pendingFormData);
                     }}
-                    className="rounded-lg bg-[var(--woosh-navy)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                    className="min-h-10 rounded-lg bg-[var(--woosh-navy)] px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                   >
                     {pending
                       ? isCloseBrief

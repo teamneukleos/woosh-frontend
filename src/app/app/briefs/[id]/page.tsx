@@ -1,6 +1,7 @@
 
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
+import { Copy, XCircle } from "lucide-react";
 import { auth } from "@/lib/auth";
 import { getWorkspaceContext } from "@/lib/workspace";
 import { getBrief } from "@/domains/marketplace/briefs";
@@ -138,39 +139,45 @@ export default async function BriefDetailPage({
           </ActionForm>
         ) : null}
 
-        {canManageBrief && canDuplicate(brief) ? (
-          <div className="mt-6 grid gap-2 border-t border-[var(--woosh-border)] pt-4">
-            <p className="text-sm leading-6 text-[var(--text-secondary)]">
-              {brief.status === "CANCELLED"
-                ? "Duplicate this version to revise it. The new draft keeps your changes, still replaces the original brief, and goes through Woosh review again."
-                : "Published briefs can't be edited, so creators keep the terms they applied to. To change this brief, duplicate it: the copy opens as a draft and goes through Woosh review. When it is approved, this brief is paused automatically."}
-            </p>
-            <ActionForm action={duplicateBriefAction} successTitle="Draft created">
-              <input type="hidden" name="briefId" value={brief.id} />
-              <Button type="submit" variant="secondary" className="w-fit">
-                Duplicate brief
-              </Button>
-            </ActionForm>
+        {canManageBrief && (canDuplicate(brief) || canClose(brief.status)) ? (
+          <div className="mt-6 grid gap-3 border-t border-[var(--woosh-border)] pt-4">
+            {canDuplicate(brief) ? (
+              <p className="text-sm leading-6 text-[var(--text-secondary)]">
+                {brief.status === "CANCELLED"
+                  ? "Duplicate this version to revise it. The new draft keeps your changes, still replaces the original brief, and goes through Woosh review again."
+                  : "Published briefs can't be edited, so creators keep the terms they applied to. To change this brief, duplicate it: the copy opens as a draft and goes through Woosh review. When it is approved, this brief is paused automatically."}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              {canDuplicate(brief) ? (
+                <ActionForm action={duplicateBriefAction} successTitle="Draft created">
+                  <input type="hidden" name="briefId" value={brief.id} />
+                  <Button type="submit" variant="secondary">
+                    <Copy aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                    Duplicate brief
+                  </Button>
+                </ActionForm>
+              ) : null}
+              {canClose(brief.status) ? (
+                <ActionForm
+                  action={closeBriefAction}
+                  successTitle="Brief closed"
+                  successDescription="New applications are no longer accepted. You can still review existing applicants."
+                  confirmMessage={
+                    brief.status === "PAUSED"
+                      ? "Close this paused brief for good? It already takes no new applications. Existing applicants, offers and campaigns carry on, and its replacement is not affected."
+                      : "Are you sure you want to close this brief? Creators will no longer be able to apply."
+                  }
+                >
+                  <input type="hidden" name="briefId" value={brief.id} />
+                  <Button type="submit" variant="danger-outline">
+                    <XCircle aria-hidden="true" className="size-4" strokeWidth={1.8} />
+                    Close brief
+                  </Button>
+                </ActionForm>
+              ) : null}
+            </div>
           </div>
-        ) : null}
-
-        {canManageBrief && canClose(brief.status) ? (
-          <ActionForm
-            action={closeBriefAction}
-            successTitle="Brief closed"
-            successDescription="New applications are no longer accepted. You can still review existing applicants."
-            confirmMessage={
-              brief.status === "PAUSED"
-                ? "Close this paused brief for good? It already takes no new applications. Existing applicants, offers and campaigns carry on, and its replacement is not affected."
-                : "Are you sure you want to close this brief? Creators will no longer be able to apply."
-            }
-            className="mt-4"
-          >
-            <input type="hidden" name="briefId" value={brief.id} />
-            <Button type="submit" variant="ghost">
-              Close brief
-            </Button>
-          </ActionForm>
         ) : null}
       </Panel>
 
@@ -311,7 +318,7 @@ export default async function BriefDetailPage({
                       <ActionForm
                         action={counterOfferAction}
                         successTitle="Counter-offer sent"
-                        className="mt-4 grid min-w-0 gap-2 sm:flex sm:flex-wrap"
+                        className="mt-4 grid min-w-0 gap-2 sm:flex sm:flex-wrap sm:items-center"
                       >
                         <input type="hidden" name="applicationId" value={app.id} />
                         <Input
@@ -319,9 +326,9 @@ export default async function BriefDetailPage({
                           type="number"
                           required
                           placeholder="Counter amount"
-                          className="max-w-[180px]"
+                          className="sm:max-w-[180px]"
                         />
-                        <Button type="submit" size="sm" variant="secondary">
+                        <Button type="submit" size="control" variant="secondary">
                           Counter
                         </Button>
                       </ActionForm>
@@ -347,7 +354,7 @@ export default async function BriefDetailPage({
                             name="offerId"
                             value={app.offers[0].id}
                           />
-                          <Button type="submit" variant="ghost" size="sm">
+                          <Button type="submit" variant="secondary" size="sm">
                             Mark latest offer agreed
                           </Button>
                         </ActionForm>

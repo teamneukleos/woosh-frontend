@@ -221,7 +221,7 @@ export function InviteOutreachCell({ row }: { row: InviteOutreachRow }) {
             >
               <input type="hidden" name="invitationId" value={row.id} />
               <input type="hidden" name="contacted" value="0" />
-              <Button type="submit" size="sm" variant="ghost">
+              <Button type="submit" size="sm" variant="secondary">
                 Undo contacted
               </Button>
             </ActionForm>

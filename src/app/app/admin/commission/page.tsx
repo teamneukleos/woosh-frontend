@@ -248,11 +248,15 @@ export default async function CommissionAdminPage({
                 <option value="REVERSED">Refunded</option>
               </Select>
             </Label>
-            <Button type="submit" size="sm" variant="secondary">
+            <Button type="submit" size="control" variant="secondary">
               Apply
             </Button>
             {from || to || status ? (
-              <ButtonLink href="/app/admin/commission" size="sm" variant="ghost">
+              <ButtonLink
+                href="/app/admin/commission"
+                size="control"
+                variant="secondary"
+              >
                 Clear
               </ButtonLink>
             ) : null}

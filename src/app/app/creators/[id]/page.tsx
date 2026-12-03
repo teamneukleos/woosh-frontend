@@ -26,9 +26,11 @@ import {
 } from "@/lib/discovery-stats";
 
 // Two-column shell: content fills the width, actions stay in a sticky sidebar.
-const SHELL = "grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start";
+// From xl, like the job page: between 1024 and 1279px the app sidebar leaves too little
+// room for a 22rem panel beside the profile, so the actions stack below it there.
+const SHELL = "grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start";
 const MAIN = "grid min-w-0 gap-4";
-const ASIDE = "grid gap-4 lg:sticky lg:top-6";
+const ASIDE = "grid min-w-0 gap-4 xl:sticky xl:top-6";
 
 export default async function CreatorDetailPage({
   params,

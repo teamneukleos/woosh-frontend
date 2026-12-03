@@ -203,10 +203,12 @@ export default async function MessagesPage({
 
       <div
         className={cn(
-          "grid min-h-[min(36rem,calc(100dvh-12rem))] overflow-hidden rounded-[var(--radius-surface)] border border-[var(--woosh-border)] bg-white shadow-[var(--shadow-soft)] md:min-h-[calc(100dvh-10rem)]",
+          // Fixed height so the inbox and thread scroll inside the panel and the composer
+          // stays on screen (mobile: minus the top bar, bottom tab bar and page header).
+          "grid h-[calc(100dvh-16rem)] min-h-[24rem] grid-rows-[minmax(0,1fr)] overflow-hidden rounded-[var(--radius-surface)] border border-[var(--woosh-border)] bg-white shadow-[var(--shadow-soft)] md:h-[calc(100dvh-10rem)] md:min-h-[30rem]",
           c
             ? "lg:grid-cols-[minmax(17rem,22rem)_minmax(0,1fr)]"
-            : "grid-cols-1",2
+            : "grid-cols-1"
         )}
       >
         <aside

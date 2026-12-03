@@ -208,4 +208,43 @@ describe("brand brief page payment breakdown", () => {
     expect(html).not.toContain("Woosh platform fee");
     expect(html).not.toContain("data-confirm=\"Accept");
   });
+
+  describe("brief management actions", () => {
+    const actionButtons = (html: string) => ({
+      duplicate: /<button[^>]*class="([^"]*)"[^>]*>(?:(?!<\/button>).)*Duplicate brief<\/button>/.exec(html)?.[1] ?? null,
+      close: /<button[^>]*class="([^"]*)"[^>]*>(?:(?!<\/button>).)*Close brief<\/button>/.exec(html)?.[1] ?? null,
+    });
+
+    it("shows Duplicate and Close as real buttons on a live brief, keeping the close confirmation", async () => {
+      mocks.getBrief.mockResolvedValue(brief([], { status: "OPEN" }));
+      const html = await render();
+      const { duplicate, close } = actionButtons(html);
+      expect(duplicate).toContain("border");
+      expect(duplicate).toContain("h-10");
+      expect(close).toContain("border-[var(--danger)]/25");
+      expect(close).toContain("h-10");
+      expect(html).toContain(
+        'data-confirm="Are you sure you want to close this brief? Creators will no longer be able to apply."',
+      );
+      expect(html.match(/name="briefId" value="brief_1"/g)).toHaveLength(2);
+    });
+
+    it("keeps each action's own visibility rule", async () => {
+      mocks.getBrief.mockResolvedValue(brief([], { status: "CLOSED" }));
+      let html = await render();
+      expect(actionButtons(html)).toMatchObject({ close: null });
+      expect(actionButtons(html).duplicate).not.toBeNull();
+
+      mocks.getBrief.mockResolvedValue(brief([], { status: "DRAFT" }));
+      html = await render();
+      expect(actionButtons(html)).toEqual({ duplicate: null, close: null });
+    });
+
+    it("hides both from people who cannot manage the brief", async () => {
+      mocks.kind = "creator";
+      mocks.getBrief.mockResolvedValue(brief([], { status: "OPEN" }));
+      const html = await render();
+      expect(actionButtons(html)).toEqual({ duplicate: null, close: null });
+    });
+  });
 });

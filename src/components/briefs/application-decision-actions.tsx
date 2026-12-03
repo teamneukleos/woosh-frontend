@@ -101,7 +101,7 @@ export function ApplicationDecisionActions({
               pipelineAction === "accept"
                 ? "primary"
                 : pipelineAction === "decline"
-                  ? "ghost"
+                  ? "danger-outline"
                   : "secondary"
             }
             className="capitalize"
