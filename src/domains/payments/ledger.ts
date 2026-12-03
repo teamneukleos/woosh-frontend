@@ -19,6 +19,8 @@ type NestObligation = {
   availableAt: string | Date | null;
   paidAt: string | Date | null;
   failureReason?: string | null;
+  /** TEMPORARY (immediate-withdrawal testing): the creator may withdraw this now. */
+  canWithdraw?: boolean;
   campaign?: { id: string; title: string; brand: { id: string; name: string } };
   creator?: { displayName: string };
   disputes?: Array<{ id: string; status: string; category: string; subject: string }>;
@@ -84,4 +86,16 @@ export async function markPaidTestMode(input: {
   actorUserId: string;
 }) {
   return initiatePayout(input);
+}
+
+/**
+ * TEMPORARY (immediate-withdrawal testing): the creator withdraws their own released
+ * earnings. The backend runs the normal payout with every safeguard; Paid only after
+ * Paystack confirms.
+ */
+export async function withdrawEarning(obligationId: string) {
+  return api<{ mode: string; status: string; reference?: string }>(
+    `/creators/me/earnings/${encodeURIComponent(obligationId)}/withdraw`,
+    { method: "POST" },
+  );
 }
