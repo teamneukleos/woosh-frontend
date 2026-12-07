@@ -348,7 +348,7 @@ export default async function AppHomePage() {
     ]);
     // Same stage totals as the Earnings page (computed by the API, one stage per payment).
     const totals = summarizeEarnings(earnings);
-    const available = totals.processing;
+    const available = totals.ready;
     const releasing = totals.pending;
     if (unread > 0) {
       attention.push({
@@ -692,7 +692,7 @@ export default async function AppHomePage() {
 
             <Panel
               title="Earnings"
-              description="Paid out automatically once released."
+              description="Withdraw to your bank once the 72-hour hold ends."
               href="/app/earnings"
               linkLabel="Open earnings"
               className="lg:col-span-2"
@@ -701,10 +701,10 @@ export default async function AppHomePage() {
                 <li className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
                   <span>
                     <span className="block text-sm font-semibold text-[var(--woosh-navy)]">
-                      Processing
+                      Ready to withdraw
                     </span>
                     <span className="mt-0.5 block text-sm text-[var(--text-secondary)]">
-                      Hold ended, being paid out
+                      Hold ended. Withdraw from Earnings
                     </span>
                   </span>
                   <span className="text-lg font-semibold tabular-nums text-[var(--woosh-navy)]">
@@ -714,7 +714,7 @@ export default async function AppHomePage() {
                 <li className="flex items-center justify-between gap-4 px-5 py-4 sm:px-6">
                   <span>
                     <span className="block text-sm font-semibold text-[var(--woosh-navy)]">
-                      Pending release
+                      On hold
                     </span>
                     <span className="mt-0.5 block text-sm text-[var(--text-secondary)]">
                       Approved, in the 72-hour hold

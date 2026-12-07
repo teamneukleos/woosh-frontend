@@ -5,33 +5,36 @@ import { formatMoney } from "@/domains/payments/breakdown";
 type ServerAction = Parameters<typeof ActionForm>[0]["action"];
 
 /**
- * TEMPORARY (immediate-withdrawal testing): a creator's Withdraw button for one released
- * payment. Rendered only when the API says `canWithdraw`; the backend re-checks
- * everything. The earning is only marked paid once Paystack confirms the transfer.
+ * A creator's Withdraw (or Retry withdrawal) button for one payment whose 72-hour hold is
+ * over. Rendered only when the API says `canWithdraw`; the backend re-checks everything
+ * and never sends a second transfer. Paid only once Paystack confirms.
  */
 export function WithdrawEarningForm({
   obligationId,
   amount,
   currency,
   action,
+  retry = false,
 }: {
   obligationId: string;
   amount: number;
   currency: string;
   action: ServerAction;
+  /** A failed withdrawal that is safe to retry (same transfer, never a duplicate). */
+  retry?: boolean;
 }) {
   const total = formatMoney(amount, currency);
   return (
     <ActionForm
       action={action}
-      successTitle="Withdrawal started"
+      successTitle={retry ? "Withdrawal retried" : "Withdrawal started"}
       successDescription="Your transfer is with Paystack. It shows as Paid once the bank confirms."
-      confirmMessage={`Withdraw ${total} to your verified bank account now?`}
+      confirmMessage={`${retry ? "Retry withdrawing" : "Withdraw"} ${total} to your verified bank account now?`}
       className="flex flex-wrap items-center gap-3"
     >
       <input type="hidden" name="obligationId" value={obligationId} />
       <Button type="submit" size="sm">
-        Withdraw {total}
+        {retry ? "Retry withdrawal" : "Withdraw"} {total}
       </Button>
       <span className="text-xs text-[var(--text-muted)]">
         Paid to you in full. Shown as Paid once Paystack confirms.

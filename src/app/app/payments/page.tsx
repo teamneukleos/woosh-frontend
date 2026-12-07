@@ -4,7 +4,6 @@ import { getWorkspaceContext } from "@/lib/workspace";
 import { getWalletBalance } from "@/domains/payments/wallet";
 import { listBrandPayments } from "@/domains/payments/ledger";
 import { listBrandDocuments } from "@/domains/payments/documents";
-import { markPaidAction } from "@/app/actions";
 import { WalletFundPanel } from "@/components/payments/wallet-fund";
 import { Panel, EmptyState } from "@/components/ui/panel";
 import { AppPage } from "@/components/ui/app-page";
@@ -179,16 +178,10 @@ export default async function PaymentsPage({
                   <StatusBadge status={o.status} />
                 </TD>
                 <TD>
-                  {canPay && o.status === "FAILED" ? (
-                    <ActionForm
-                      action={markPaidAction}
-                      successTitle="Payout initiated"
-                    >
-                      <input type="hidden" name="obligationId" value={o.id} />
-                      <Button type="submit" size="sm" variant="secondary">
-                        Retry payout
-                      </Button>
-                    </ActionForm>
+                  {o.status === "FAILED" ? (
+                    <span className="text-sm text-[var(--text-secondary)]">
+                      Creator can retry their withdrawal
+                    </span>
                   ) : (
                     <Link href={`/app/disputes`} className="text-sm font-semibold text-[var(--woosh-blue)]">
                       {o.disputes.some((d) => ["OPEN", "UNDER_REVIEW"].includes(d.status)) ? "View dispute" : "Support"}
@@ -207,7 +200,7 @@ export default async function PaymentsPage({
       )}
 
       {obligations.some((item) => ["APPROVED", "FAILED"].includes(item.status)) ? (
-        <Panel title="Payment support" description="Opening a dispute freezes automatic payout while Woosh reviews the issue.">
+        <Panel title="Payment support" description="Opening a dispute freezes the creator’s withdrawal while Woosh reviews the issue.">
           <ActionForm action={createPaymentDisputeAction} successTitle="Dispute opened" className="grid max-w-2xl gap-3">
             <Select name="obligationId" required>
               <option value="">Select campaign payment</option>
