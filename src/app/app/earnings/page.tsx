@@ -95,8 +95,8 @@ function Section({
 }) {
   return (
     <section className="min-w-0 overflow-hidden rounded-2xl border border-[var(--woosh-border)] bg-white shadow-[var(--shadow-soft)]">
-      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-[var(--woosh-border)] px-5 py-4 sm:px-6">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 border-b border-[var(--woosh-border)] px-5 py-4 sm:px-6 sm:py-5">
+        <div className="min-w-0 flex-1 basis-64">
           <h2 className="text-base font-semibold text-[var(--woosh-navy)]">
             {title}
           </h2>
@@ -106,7 +106,7 @@ function Section({
             </p>
           ) : null}
         </div>
-        {aside}
+        {aside ? <div className="shrink-0 sm:pt-0.5">{aside}</div> : null}
       </div>
       {children}
     </section>
@@ -125,13 +125,15 @@ function StatCell({
   noteClassName?: string;
 }) {
   return (
-    <div className="flex min-h-[132px] min-w-0 flex-col gap-3 bg-white p-4 sm:p-5">
+    <div className="flex min-h-[128px] min-w-0 flex-col gap-2 bg-white p-4 sm:p-5">
       <p className="text-sm font-medium text-[var(--text-muted)]">{label}</p>
-      <p className="break-words text-xl font-semibold tracking-tight tabular-nums text-[var(--woosh-navy)] sm:text-2xl lg:text-3xl">
+      <p className="break-words text-xl font-semibold leading-tight tracking-tight tabular-nums text-[var(--woosh-navy)] sm:text-2xl xl:text-[1.75rem]">
         {value}
       </p>
       {note ? (
-        <p className={`-mt-1.5 text-xs font-medium ${noteClassName}`}>{note}</p>
+        <p className={`mt-auto text-xs font-medium leading-5 ${noteClassName}`}>
+          {note}
+        </p>
       ) : null}
     </div>
   );
@@ -228,7 +230,7 @@ export default async function EarningsPage() {
       title="Earnings and payouts"
       description="After your final deliverable is approved, earnings are held for 72 hours. Then you withdraw them to your verified bank account."
     >
-      <div className="w-full space-y-6">
+      <div className="w-full space-y-6 sm:space-y-8">
         <section
           aria-label="Earnings overview"
           className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--woosh-border)] bg-[var(--woosh-border)] shadow-[var(--shadow-soft)] lg:grid-cols-4"
@@ -274,8 +276,8 @@ export default async function EarningsPage() {
             <span className="font-semibold text-[var(--woosh-navy)]">
               ₦{totals.reserved.toLocaleString()} reserved
             </span>{" "}
-            by brands for your accepted campaigns. Not yet earned: it moves to
-            Pending release when your final deliverable is approved.
+            by brands for your accepted campaigns. Not yet earned: it moves to On
+            hold when your final deliverable is approved.
           </p>
         ) : null}
 
@@ -283,21 +285,26 @@ export default async function EarningsPage() {
           title="Verified payout account"
           description="Woosh resolves your NUBAN account with Paystack. Full account numbers are encrypted and never displayed."
         >
-          <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-2 xl:gap-0">
-            <div className="min-w-0 xl:pr-6">
+          <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:gap-0">
+            <div className="min-w-0 xl:pr-8">
+              <h3 className="mb-3 text-sm font-semibold text-[var(--woosh-navy)]">
+                Current account
+              </h3>
               {payout?.verifiedAt ? (
-                <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--woosh-border)] p-4 sm:p-5">
-                  <div className="flex min-w-0 items-center gap-4">
-                    <Glyph
-                      icon={Landmark}
-                      size={22}
-                      className="text-[var(--text-muted)]"
-                    />
+                <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--woosh-border)] bg-white p-4 sm:p-5">
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface-sunken)]">
+                      <Glyph
+                        icon={Landmark}
+                        size={20}
+                        className="text-[var(--text-secondary)]"
+                      />
+                    </span>
                     <div className="min-w-0">
                       <p className="truncate text-base font-semibold text-[var(--woosh-navy)]">
                         {payout.accountName}
                       </p>
-                      <p className="mt-0.5 truncate text-sm text-[var(--text-secondary)]">
+                      <p className="mt-0.5 truncate text-sm tabular-nums text-[var(--text-secondary)]">
                         {payout.bankName || payout.bankCode} · ••••••
                         {payout.accountNumberLast4}
                       </p>
@@ -319,42 +326,52 @@ export default async function EarningsPage() {
               )}
             </div>
 
-            <div className="min-w-0 border-t border-[var(--woosh-border)] pt-6 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
+            <div className="@container min-w-0 border-t border-[var(--woosh-border)] pt-6 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0">
+              <h3 className="mb-3 text-sm font-semibold text-[var(--woosh-navy)]">
+                {payout?.verifiedAt ? "Change account" : "Add an account"}
+              </h3>
+              {/* ActionForm applies className to its outer wrapper, so the field layout
+                  lives on an inner element where it reaches the fields. */}
               <ActionForm
                 action={savePayoutAccountAction}
                 successTitle="Payout account verified"
-                className="grid gap-4 sm:grid-cols-2"
               >
-                <Label>
-                  Bank
-                  <Select
-                    name="bankCode"
-                    required
-                    defaultValue={payout?.bankCode ?? ""}
-                  >
-                    <option value="">Select bank</option>
-                    {banks.map((bank) => (
-                      <option key={bank.code} value={bank.code}>
-                        {bank.name}
-                      </option>
-                    ))}
-                  </Select>
-                </Label>
-                <Label>
-                  Account number
-                  <Input
-                    name="accountNumber"
-                    inputMode="numeric"
-                    pattern="[0-9]{10}"
-                    minLength={10}
-                    maxLength={10}
-                    required
-                    placeholder="10-digit NUBAN"
-                  />
-                </Label>
-                <Button type="submit" className="w-fit sm:col-span-2">
-                  Verify account
-                </Button>
+                <div className="grid gap-4 @lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                  <Label>
+                    Bank
+                    <Select
+                      name="bankCode"
+                      required
+                      defaultValue={payout?.bankCode ?? ""}
+                      className="sm:h-10"
+                    >
+                      <option value="">Select bank</option>
+                      {banks.map((bank) => (
+                        <option key={bank.code} value={bank.code}>
+                          {bank.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Label>
+                  <Label>
+                    Account number
+                    <Input
+                      name="accountNumber"
+                      inputMode="numeric"
+                      pattern="[0-9]{10}"
+                      minLength={10}
+                      maxLength={10}
+                      required
+                      placeholder="10-digit NUBAN"
+                      className="tabular-nums sm:h-10"
+                    />
+                  </Label>
+                </div>
+                <div className="mt-5">
+                  <Button type="submit" className="w-full @md:w-auto">
+                    Verify account
+                  </Button>
+                </div>
               </ActionForm>
             </div>
           </div>
@@ -395,15 +412,15 @@ export default async function EarningsPage() {
                           </p>
                         ) : null}
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <span className="text-sm font-medium text-[var(--text-secondary)]">
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <span className="whitespace-nowrap text-sm font-medium text-[var(--text-secondary)]">
                           {EARNINGS_STAGE_LABEL[item.stage]}
                         </span>
                         <StatusBadge status={item.status} />
                       </div>
                     </div>
 
-                    <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-[var(--woosh-border)] bg-[var(--woosh-border)]">
+                    <dl className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-[var(--woosh-border)] bg-[var(--woosh-border)] sm:grid-cols-2">
                       <div className="min-w-0 bg-white p-4">
                         <dt className="text-xs font-medium text-[var(--text-muted)]">
                           Your compensation
@@ -435,11 +452,15 @@ export default async function EarningsPage() {
                         retry={item.status === "FAILED"}
                       />
                     ) : item.stage === "pending" && item.availableAt ? (
-                      <div className="flex flex-wrap items-center gap-3">
-                        <Button type="button" size="sm" disabled>
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                        <Button
+                          type="button"
+                          disabled
+                          className="w-full sm:w-auto"
+                        >
                           Withdraw
                         </Button>
-                        <span className="text-xs text-[var(--text-muted)]">
+                        <span className="text-xs leading-5 text-[var(--text-muted)]">
                           Available from {formatDateTime(item.availableAt)}, in{" "}
                           {formatRemaining(item.availableAt, now)}.
                         </span>
@@ -497,44 +518,60 @@ export default async function EarningsPage() {
                         <ActionForm
                           action={createPaymentDisputeAction}
                           successTitle="Dispute opened"
-                          className="mt-4 grid gap-3"
+                          className="mt-4"
                         >
                           <input
                             type="hidden"
                             name="obligationId"
                             value={item.id}
                           />
-                          <Select name="category" required>
-                            <option value="PAYMENT_AMOUNT">Payment amount</option>
-                            <option value="PAYOUT_DELAY">Payout delay</option>
-                            <option value="CONTENT_APPROVAL">Content approval</option>
-                            <option value="CANCELLATION">Cancellation</option>
-                            <option value="OTHER">Other</option>
-                          </Select>
-                          <Input
-                            name="subject"
-                            required
-                            minLength={3}
-                            placeholder="Issue summary"
-                          />
-                          <TextArea
-                            name="description"
-                            required
-                            minLength={20}
-                            rows={3}
-                            placeholder="Explain the issue and desired outcome"
-                          />
-                          <Input
-                            name="requestedResolution"
-                            placeholder="Requested resolution (optional)"
-                          />
-                          <Button
-                            type="submit"
-                            variant="secondary"
-                            className="w-fit"
-                          >
-                            Open dispute
-                          </Button>
+                          <div className="grid gap-4 sm:grid-cols-2">
+                            <Label>
+                              Category
+                              <Select name="category" required>
+                                <option value="PAYMENT_AMOUNT">Payment amount</option>
+                                <option value="PAYOUT_DELAY">Payout delay</option>
+                                <option value="CONTENT_APPROVAL">Content approval</option>
+                                <option value="CANCELLATION">Cancellation</option>
+                                <option value="OTHER">Other</option>
+                              </Select>
+                            </Label>
+                            <Label>
+                              Summary
+                              <Input
+                                name="subject"
+                                required
+                                minLength={3}
+                                placeholder="Issue summary"
+                              />
+                            </Label>
+                            <Label className="sm:col-span-2">
+                              Details
+                              <TextArea
+                                name="description"
+                                required
+                                minLength={20}
+                                rows={3}
+                                placeholder="Explain the issue and desired outcome"
+                              />
+                            </Label>
+                            <Label className="sm:col-span-2">
+                              Requested resolution (optional)
+                              <Input
+                                name="requestedResolution"
+                                placeholder="For example, release the payment"
+                              />
+                            </Label>
+                          </div>
+                          <div className="mt-4">
+                            <Button
+                              type="submit"
+                              variant="secondary"
+                              className="w-full sm:w-auto"
+                            >
+                              Open dispute
+                            </Button>
+                          </div>
                         </ActionForm>
                       </Disclosure>
                     ) : null}
@@ -560,31 +597,37 @@ export default async function EarningsPage() {
             <ActionForm
               action={createCreatorStatementAction}
               successTitle="Statement generated"
-              className="flex flex-wrap items-end gap-4"
             >
-              <Label>
-                Year
-                <Input
-                  name="year"
-                  type="number"
-                  defaultValue={previousMonth.getUTCFullYear()}
-                  min={2020}
-                  max={now.getFullYear()}
-                />
-              </Label>
-              <Label>
-                Month
-                <Input
-                  name="month"
-                  type="number"
-                  defaultValue={previousMonth.getUTCMonth() + 1}
-                  min={1}
-                  max={12}
-                />
-              </Label>
-              <Button type="submit" size="control" variant="secondary">
-                Generate monthly statement
-              </Button>
+              <div className="grid grid-cols-2 gap-4 sm:flex sm:flex-wrap sm:items-end">
+                <Label className="sm:w-32">
+                  Year
+                  <Input
+                    name="year"
+                    type="number"
+                    defaultValue={previousMonth.getUTCFullYear()}
+                    min={2020}
+                    max={now.getFullYear()}
+                  />
+                </Label>
+                <Label className="sm:w-28">
+                  Month
+                  <Input
+                    name="month"
+                    type="number"
+                    defaultValue={previousMonth.getUTCMonth() + 1}
+                    min={1}
+                    max={12}
+                  />
+                </Label>
+                <Button
+                  type="submit"
+                  size="control"
+                  variant="secondary"
+                  className="col-span-2 w-full sm:w-auto"
+                >
+                  Generate monthly statement
+                </Button>
+              </div>
             </ActionForm>
           </div>
 
@@ -613,7 +656,7 @@ export default async function EarningsPage() {
                   </div>
                   <a
                     href={`/api/financial-documents/${document.id}`}
-                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--woosh-blue)] transition-colors hover:text-[var(--woosh-navy)]"
+                    className="inline-flex min-h-10 shrink-0 items-center gap-1.5 self-start pl-[38px] text-sm font-semibold text-[var(--woosh-blue)] transition-colors hover:text-[var(--woosh-navy)] sm:self-center sm:pl-0"
                   >
                     <Glyph icon={Download} size={16} />
                     Download PDF
