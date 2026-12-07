@@ -159,17 +159,41 @@ function Disclosure({
   );
 }
 
-function releaseHeading(stage: EarningsStage) {
-  if (stage === "paid") return "Paid";
-  if (stage === "processing" || stage === "ready") return "Released";
-  return "Release";
+/** Time left in the 72-hour hold, rounded up so it never understates the wait. */
+function formatRemaining(until: Date, now: Date) {
+  const minutes = Math.max(1, Math.ceil((until.getTime() - now.getTime()) / 60_000));
+  const plural = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"}`;
+  if (minutes < 60) return plural(minutes, "minute");
+  const hours = Math.ceil(minutes / 60);
+  if (hours < 24) return plural(hours, "hour");
+  const days = Math.floor(hours / 24);
+  const rest = hours % 24;
+  return rest ? `${plural(days, "day")} ${plural(rest, "hour")}` : plural(days, "day");
 }
 
-function releaseValue(stage: EarningsStage, releaseAt: Date | null, paidAt: Date | null) {
+function releaseHeading(stage: EarningsStage) {
+  if (stage === "paid") return "Paid";
+  if (stage === "pending") return "Available to withdraw";
+  if (stage === "ready") return "Available since";
+  if (stage === "processing") return "Withdrawal";
+  return "Availability";
+}
+
+function releaseValue(
+  stage: EarningsStage,
+  releaseAt: Date | null,
+  paidAt: Date | null,
+  now: Date,
+) {
   if (stage === "paid") return paidAt ? formatDateTime(paidAt) : "Confirmed";
-  if (stage === "reserved") return "Starts when your final deliverable is approved";
+  if (stage === "reserved") return "72-hour hold starts when your final deliverable is approved";
   if (stage === "attention") return "On hold until resolved";
-  return releaseAt ? formatDateTime(releaseAt) : "Scheduling";
+  if (stage === "processing") return "With Paystack. Shown as Paid once the bank confirms";
+  if (!releaseAt) return "Scheduling";
+  if (stage === "pending") {
+    return `${formatDateTime(releaseAt)} · in ${formatRemaining(releaseAt, now)}`;
+  }
+  return formatDateTime(releaseAt);
 }
 
 export default async function EarningsPage() {
@@ -202,7 +226,7 @@ export default async function EarningsPage() {
     <AppPage
       eyebrow="Creator finance"
       title="Earnings and payouts"
-      description="Track secured earnings, the 72-hour release window, bank transfers and payment documents."
+      description="After your final deliverable is approved, earnings are held for 72 hours. Then you withdraw them to your verified bank account."
     >
       <div className="w-full space-y-6">
         <section
@@ -210,14 +234,24 @@ export default async function EarningsPage() {
           className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-[var(--woosh-border)] bg-[var(--woosh-border)] shadow-[var(--shadow-soft)] lg:grid-cols-4"
         >
           <StatCell
-            label="Pending release"
+            label="On hold"
             value={`₦${totals.pending.toLocaleString()}`}
             note="Approved, in the 72-hour hold"
           />
           <StatCell
-            label="Processing"
+            label="Ready to withdraw"
+            value={`₦${totals.ready.toLocaleString()}`}
+            note="Hold ended. Withdraw below"
+            noteClassName={
+              totals.ready > 0
+                ? "text-[var(--woosh-blue)]"
+                : "text-[var(--text-muted)]"
+            }
+          />
+          <StatCell
+            label="Withdrawal processing"
             value={`₦${totals.processing.toLocaleString()}`}
-            note="Hold ended, being paid out"
+            note="With Paystack"
           />
           <StatCell
             label="Paid"
@@ -225,24 +259,14 @@ export default async function EarningsPage() {
             note="Confirmed by Paystack"
             noteClassName="text-[#087d62]"
           />
-          <StatCell
-            label="Needs attention"
-            value={`₦${totals.attention.toLocaleString()}`}
-            note="Failed, disputed or reversed · not paid"
-            noteClassName={
-              totals.attention > 0
-                ? "text-[var(--warning)]"
-                : "text-[var(--text-muted)]"
-            }
-          />
         </section>
-        {totals.ready > 0 ? (
-          <p className="rounded-xl border border-[var(--woosh-teal)]/40 bg-[var(--woosh-teal)]/10 px-4 py-3 text-sm text-[var(--text-secondary)]">
-            <span className="font-semibold text-[var(--woosh-navy)]">
-              ₦{totals.ready.toLocaleString()} ready to withdraw.
+        {totals.attention > 0 ? (
+          <p className="rounded-xl border border-[var(--warning)]/20 bg-[var(--warning)]/[0.05] px-4 py-3 text-sm text-[var(--warning)]">
+            <span className="font-semibold">
+              ₦{totals.attention.toLocaleString()} needs attention.
             </span>{" "}
-            Use Withdraw on the payment below to send it to your verified bank
-            account.
+            Failed, disputed or reversed payments are never counted as paid. See
+            the payment below.
           </p>
         ) : null}
         {totals.reserved > 0 ? (
@@ -289,7 +313,7 @@ export default async function EarningsPage() {
                     className="mt-0.5 text-[var(--warning)]"
                   />
                   <p className="text-sm leading-6 text-[var(--warning)]">
-                    Add and verify an account before earnings can be released.
+                    Add and verify an account before you can withdraw earnings.
                   </p>
                 </div>
               )}
@@ -397,7 +421,7 @@ export default async function EarningsPage() {
                           {releaseHeading(item.stage)}
                         </dt>
                         <dd className="mt-1.5 text-sm font-semibold leading-6 text-[var(--woosh-navy)]">
-                          {releaseValue(item.stage, item.availableAt, item.paidAt)}
+                          {releaseValue(item.stage, item.availableAt, item.paidAt, now)}
                         </dd>
                       </div>
                     </dl>
@@ -408,7 +432,34 @@ export default async function EarningsPage() {
                         amount={Number(item.netAmount)}
                         currency={item.currency}
                         action={withdrawEarningAction}
+                        retry={item.status === "FAILED"}
                       />
+                    ) : item.stage === "pending" && item.availableAt ? (
+                      <div className="flex flex-wrap items-center gap-3">
+                        <Button type="button" size="sm" disabled>
+                          Withdraw
+                        </Button>
+                        <span className="text-xs text-[var(--text-muted)]">
+                          Available from {formatDateTime(item.availableAt)}, in{" "}
+                          {formatRemaining(item.availableAt, now)}.
+                        </span>
+                      </div>
+                    ) : item.stage === "ready" && !payout?.verifiedAt ? (
+                      <p className="text-sm text-[var(--warning)]">
+                        Add and verify a payout account above to withdraw.
+                      </p>
+                    ) : item.stage === "processing" ? (
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Your withdrawal is with Paystack. Nothing else is sent while
+                        it is processing; it shows as Paid once the bank confirms.
+                      </p>
+                    ) : item.status === "FAILED" && !openDispute ? (
+                      <p className="text-sm text-[var(--text-secondary)]">
+                        Paystack confirmed this transfer failed. Woosh support
+                        reviews it before a new transfer can be sent, so you are
+                        never paid twice. Raise a payment dispute below if you need
+                        help.
+                      </p>
                     ) : null}
 
                     {item.failureReason ? (

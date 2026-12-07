@@ -207,7 +207,7 @@ async function main() {
   await checkStatus("/privacy", 200);
   await checkStatus("/app", 307);
   await checkCronFailClosed("/api/internal/work-reminders");
-  await checkCronFailClosed("/api/internal/payment-releases");
+  await checkCronFailClosed("/api/internal/payout-reconciliation");
   await checkCronFailClosed("/api/internal/social-metrics");
   await checkCronFailClosed("/api/internal/weekly-digests");
 

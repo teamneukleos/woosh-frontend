@@ -26,7 +26,7 @@ export const creatorAudienceFaqs: AudienceFaqItem[] = [
   },
   {
     q: "When do I get paid?",
-    a: "After they approve the work: 72 hours, then Paystack to your verified NUBAN. We take nothing from your rate. Paystack processing is on them, not us.",
+    a: "After they approve the work there is a 72-hour hold. Then you withdraw from Earnings to your verified NUBAN through Paystack. We take nothing from your rate. Paystack processing is on them, not us.",
   },
   {
     q: "Which apps count?",

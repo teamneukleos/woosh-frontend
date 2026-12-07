@@ -43,7 +43,12 @@ import {
   requestRevision,
   approveDeliverable,
 } from "@/domains/campaign/deliverables";
-import { initiatePayout, withdrawEarning } from "@/domains/payments/ledger";
+import { withdrawEarning } from "@/domains/payments/ledger";
+import {
+  WITHDRAWAL_UNCONFIRMED,
+  withdrawalOutcomeUnknown,
+  withdrawalToast,
+} from "@/domains/payments/withdrawal";
 import {
   approveBrief,
   rejectBrief,
@@ -634,17 +639,6 @@ export async function approveDeliverableAction(formData: FormData) {
   revalidatePath("/app/work");
 }
 
-export async function markPaidAction(formData: FormData) {
-  const user = await requireUser();
-  const obligationId = String(formData.get("obligationId"));
-  await initiatePayout({
-    obligationId,
-    actorUserId: user.id!,
-  });
-  revalidatePath("/app/earnings");
-  revalidatePath("/app/payments");
-}
-
 export async function walletTopUpAction(formData: FormData) {
   const user = await requireUser();
   const ctx = await getWorkspaceContext(user.id!);
@@ -1184,9 +1178,9 @@ export async function savePayoutAccountAction(formData: FormData) {
 }
 
 /**
- * TEMPORARY (immediate-withdrawal testing): the creator withdraws one released payment.
- * The backend enforces ownership and every payout safeguard; refusals come back as a
- * readable message.
+ * The creator withdraws (or retries) one payment after its 72-hour hold. The backend
+ * enforces ownership, the hold and every payout safeguard; refusals (for example
+ * "still in the 72-hour hold until …") come back as a readable message.
  */
 export async function withdrawEarningAction(formData: FormData) {
   await requireUser();
@@ -1194,17 +1188,26 @@ export async function withdrawEarningAction(formData: FormData) {
   if (!obligationId) {
     return { ok: false as const, title: "Couldn't withdraw", message: "Missing payment." };
   }
+  let response: Awaited<ReturnType<typeof withdrawEarning>>;
   try {
-    await withdrawEarning(obligationId);
+    response = await withdrawEarning(obligationId);
   } catch (error) {
     const failure = expectedActionFailure(error, "Couldn't withdraw");
     if (failure) {
       revalidatePath("/app/earnings");
       return failure;
     }
+    // Unreachable, timed out or 5xx: the transfer may or may not have started. Never
+    // claim either; the backend settles it under its reference.
+    if (withdrawalOutcomeUnknown(error)) {
+      revalidatePath("/app/earnings");
+      return WITHDRAWAL_UNCONFIRMED;
+    }
     throw error;
   }
   revalidatePath("/app/earnings");
+  // The toast reflects what the backend did: processing, already paid or failed.
+  return withdrawalToast(response);
 }
 
 export async function createPaymentDisputeAction(formData: FormData) {

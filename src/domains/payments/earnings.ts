@@ -1,12 +1,12 @@
 /**
  * Creator earnings stages, computed by the API (one stage per payment):
  *  reserved   — held at accept; work not (fully) approved, so NOT earned
- *  pending    — final work approved, inside the 72-hour hold
- *  ready      — TEMPORARY (immediate-withdrawal testing): released, no transfer started;
- *               the creator withdraws it. Only sent while that backend flag is on.
- *  processing — hold over, payout queued or with Paystack
+ *  pending    — final work approved, inside the 72-hour hold (On hold)
+ *  ready      — hold over, nothing sent yet: the creator withdraws it
+ *  processing — the creator withdrew; the transfer is with Paystack
  *  paid       — Paystack confirmed the transfer
  *  attention  — failed, disputed or reversed; never counted as paid
+ * Woosh never sends a payout on its own: only the creator's Withdraw starts one.
  */
 export const EARNINGS_STAGES = [
   "reserved",
@@ -45,9 +45,9 @@ export function summarizeEarnings(
 
 export const EARNINGS_STAGE_LABEL: Record<EarningsStage, string> = {
   reserved: "Reserved",
-  pending: "Pending release",
+  pending: "On hold",
   ready: "Ready to withdraw",
-  processing: "Processing",
+  processing: "Withdrawal processing",
   paid: "Paid",
   attention: "Needs attention",
 };

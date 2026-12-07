@@ -38,14 +38,23 @@ describe("summarizeEarnings", () => {
     expect(Object.values(totals).every((value) => value === 0)).toBe(true);
   });
 
-  it("totals ready-to-withdraw earnings on their own (temporary testing stage)", () => {
+  it("totals ready-to-withdraw earnings separately from withdrawals in flight", () => {
     const totals = summarizeEarnings([
       entry("ready", 12_000),
       entry("processing", 3_000),
     ]);
     expect(totals.ready).toBe(12_000);
     expect(totals.processing).toBe(3_000);
-    expect(EARNINGS_STAGE_LABEL.ready).toBe("Ready to withdraw");
-    expect(EARNINGS_STAGE_LABEL.processing).toBe("Processing");
+  });
+
+  it("labels each stage for creator-initiated withdrawals, never as an automatic payout", () => {
+    expect(EARNINGS_STAGE_LABEL).toEqual({
+      reserved: "Reserved",
+      pending: "On hold",
+      ready: "Ready to withdraw",
+      processing: "Withdrawal processing",
+      paid: "Paid",
+      attention: "Needs attention",
+    });
   });
 });

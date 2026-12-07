@@ -6,14 +6,15 @@ on:
       job:
         description: Operation to run (manual runs execute only this one)
         type: choice
-        default: payment-releases
+        default: payout-reconciliation
         options:
-          - payment-releases
+          - payout-reconciliation
           - work-reminders
           - social-metrics
           - weekly-digests
   schedule:
-    # Every 15 minutes, off the top of the hour: GitHub drops many runs at :00/:15/:30/:45.
+    # Payout reconciliation, every 15 minutes off the quarter-hours (GitHub drops many runs
+    # at :00/:15/:30/:45). Only a safety net for lost webhooks: it never starts a transfer.
     - cron: "4,19,34,49 * * * *"
     - cron: "7 * * * *"
     - cron: "17 2 * * *"
@@ -24,15 +25,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  payment-releases:
-    if: (github.event_name == 'workflow_dispatch' && inputs.job == 'payment-releases') || github.event.schedule == '4,19,34,49 * * * *'
+  # Creators start their own withdrawals after the 72-hour hold. This job only settles
+  # withdrawals already with Paystack whose webhook never arrived; it never sends money.
+  payout-reconciliation:
+    if: (github.event_name == 'workflow_dispatch' && inputs.job == 'payout-reconciliation') || github.event.schedule == '4,19,34,49 * * * *'
     runs-on: ubuntu-latest
     steps:
-      - name: Release eligible payments
+      - name: Reconcile creator withdrawals with Paystack
         run: |
           curl --fail-with-body --retry 2 --request POST \
             --header "Authorization: Bearer ${{ secrets.WOOSH_CRON_SECRET }}" \
-            "${{ secrets.WOOSH_APP_URL }}/api/internal/payment-releases"
+            "${{ secrets.WOOSH_APP_URL }}/api/internal/payout-reconciliation"
 
   work-reminders:
     if: (github.event_name == 'workflow_dispatch' && inputs.job == 'work-reminders') || github.event.schedule == '7 * * * *'

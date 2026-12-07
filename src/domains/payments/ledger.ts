@@ -2,6 +2,7 @@ import { api } from "@/lib/api";
 import type { BrandPaymentBreakdown } from "./breakdown";
 import { asDate } from "@/lib/nest";
 import { isEarningsStage, type EarningsStage } from "./earnings";
+import type { WithdrawalResponse } from "./withdrawal";
 
 type NestObligation = {
   id: string;
@@ -19,7 +20,7 @@ type NestObligation = {
   availableAt: string | Date | null;
   paidAt: string | Date | null;
   failureReason?: string | null;
-  /** TEMPORARY (immediate-withdrawal testing): the creator may withdraw this now. */
+  /** Creator responses: Withdraw (or Retry withdrawal) is allowed right now. */
   canWithdraw?: boolean;
   campaign?: { id: string; title: string; brand: { id: string; name: string } };
   creator?: { displayName: string };
@@ -69,32 +70,18 @@ export async function listBrandPayments(brandId: string) {
   return rows.map(mapObligation);
 }
 
-export async function initiatePayout(input: {
-  obligationId: string;
-  actorUserId?: string;
-  automated?: boolean;
-}) {
-  return api(`/payments/${input.obligationId}/release`, { method: "POST" });
-}
-
 export async function completePayoutFromWebhook(_input?: unknown) {
   /* Paystack payout completion is handled by the Nest webhook. */
 }
 
-export async function markPaidTestMode(input: {
-  obligationId: string;
-  actorUserId: string;
-}) {
-  return initiatePayout(input);
-}
-
 /**
- * TEMPORARY (immediate-withdrawal testing): the creator withdraws their own released
- * earnings. The backend runs the normal payout with every safeguard; Paid only after
+ * The creator withdraws their own earnings once the 72-hour hold is over. This is the
+ * only way a payout starts. The backend re-checks ownership, the hold, disputes, the
+ * payout account and reserved funds, and never sends a second transfer; Paid only after
  * Paystack confirms.
  */
 export async function withdrawEarning(obligationId: string) {
-  return api<{ mode: string; status: string; reference?: string }>(
+  return api<WithdrawalResponse>(
     `/creators/me/earnings/${encodeURIComponent(obligationId)}/withdraw`,
     { method: "POST" },
   );

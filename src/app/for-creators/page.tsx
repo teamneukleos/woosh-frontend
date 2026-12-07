@@ -40,7 +40,7 @@ const path = [
   {
     n: "05",
     title: "Collect on a real NUBAN",
-    body: "After approval, a 72-hour release window, then payout to your account.",
+    body: "After approval, a 72-hour hold, then you withdraw to your account.",
   },
 ];
 
@@ -187,8 +187,8 @@ export default function ForCreatorsPage() {
             ))}
           </div>
           <p className="mt-4 max-w-xl text-sm leading-6 text-mkt-subtle">
-            Example figures for layout only. Settlement is Paystack after the
-            72-hour release window.
+            Example figures for layout only. You withdraw through Paystack
+            after the 72-hour hold.
           </p>
         </div>
       </section>
