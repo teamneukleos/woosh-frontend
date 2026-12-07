@@ -30,15 +30,17 @@ export function WithdrawEarningForm({
       successTitle={retry ? "Withdrawal retried" : "Withdrawal started"}
       successDescription="Your transfer is with Paystack. It shows as Paid once the bank confirms."
       confirmMessage={`${retry ? "Retry withdrawing" : "Withdraw"} ${total} to your verified bank account now?`}
-      className="flex flex-wrap items-center gap-3"
     >
       <input type="hidden" name="obligationId" value={obligationId} />
-      <Button type="submit" size="sm">
-        {retry ? "Retry withdrawal" : "Withdraw"} {total}
-      </Button>
-      <span className="text-xs text-[var(--text-muted)]">
-        Paid to you in full. Shown as Paid once Paystack confirms.
-      </span>
+      {/* ActionForm puts className on its outer wrapper, so the layout lives here. */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <Button type="submit" className="w-full sm:w-auto">
+          {retry ? "Retry withdrawal" : "Withdraw"} {total}
+        </Button>
+        <span className="text-xs leading-5 text-[var(--text-muted)]">
+          Paid to you in full. Shown as Paid once Paystack confirms.
+        </span>
+      </div>
     </ActionForm>
   );
 }
