@@ -34,7 +34,9 @@ jobs:
         run: npm run config:check:production
         env:
           AUTH_URL: https://ci.woosh.test
+          AUTH_SECRET: woosh-ci-auth-secret-at-least-32-characters
           NEXT_PUBLIC_APP_URL: https://ci.woosh.test
+          NEXT_PUBLIC_API_URL: https://api.ci.woosh.test/api
           NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: woosh-ci-server-action-key-at-least-32
           WOOSH_API_URL: https://api.ci.woosh.test/api
       - run: npm run build

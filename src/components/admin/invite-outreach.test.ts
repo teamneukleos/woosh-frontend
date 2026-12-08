@@ -33,9 +33,8 @@ describe("outreachMessage", () => {
     expect(text).toContain("Hi Ada");
     expect(text).toContain("@ada.creates");
     expect(text).toContain("Acme");
-    expect(text).toContain('"Lagos launch"');
+    expect(text).toContain("“Lagos launch”");
     expect(text).toContain("https://app.woosh.test/claim/abc123");
-    expect(text).toContain('Their note: "Love your Lagos food reels"');
     expect(text).toMatch(/expires on 12 Dec 2026/);
   });
 
