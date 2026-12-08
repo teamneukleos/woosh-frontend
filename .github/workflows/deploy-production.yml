@@ -2,8 +2,9 @@ name: Deploy production
 
 # Builds the web image, pushes it to ECR and rolls the ECS service.
 # Configure the GitHub environment "production" with the variables printed by
-# `terraform output github_frontend_variables` in woosh-infra. Until
-# AWS_DEPLOY_ROLE_ARN is set, this workflow skips itself.
+# `terraform output github_frontend_variables` in woosh-infra.
+# (Environment variables are not visible to a job-level `if`, so the guard
+# only checks the repository; forks skip the job.)
 
 on:
   push:
