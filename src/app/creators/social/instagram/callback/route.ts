@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { completeOAuthCallback } from "@/domains/creator/oauth";
 import { ApiError } from "@/lib/api";
+import { publicOrigin } from "@/lib/public-origin";
 
 function instagramCallbackError(error: unknown) {
   const message = error instanceof ApiError ? error.message : "";
@@ -17,7 +18,7 @@ function instagramCallbackError(error: unknown) {
 }
 
 export async function GET(req: Request) {
-  const origin = new URL(req.url).origin;
+  const origin = publicOrigin(req);
   const url = new URL(req.url);
   const state = url.searchParams.get("state");
   const connectedAccountId =

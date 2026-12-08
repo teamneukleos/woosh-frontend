@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { completeOAuthCallback } from "@/domains/creator/oauth";
 import type { SocialChannel } from "@/lib/enums";
+import { publicOrigin } from "@/lib/public-origin";
 
 const CHANNELS: Record<string, SocialChannel> = {
   instagram: "INSTAGRAM",
@@ -14,7 +15,7 @@ export async function GET(
 ) {
   const { provider } = await ctx.params;
   const channel = CHANNELS[provider.toLowerCase()];
-  const origin = new URL(req.url).origin;
+  const origin = publicOrigin(req);
   if (!channel) {
     return NextResponse.json({ error: "Unknown provider" }, { status: 404 });
   }
