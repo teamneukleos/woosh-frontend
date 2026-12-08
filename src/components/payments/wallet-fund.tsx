@@ -105,7 +105,11 @@ export function WalletFundPanel({
                   disabled={!canPay}
                 />
               </Label>
-              {canPay ? <Button type="submit">Add funds</Button> : null}
+              {canPay ? (
+                <Button type="submit" size="control">
+                  Add funds
+                </Button>
+              ) : null}
             </div>
           </ActionForm>
           <p className="mt-3 text-xs text-[var(--woosh-dull)]/65">

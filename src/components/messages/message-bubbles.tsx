@@ -1,5 +1,16 @@
 import { cn } from "@/lib/cn";
-import { formatDayLabel, formatMessageStamp, sameDay } from "@/domains/messaging/presentation";
+import { acceptOfferAction } from "@/app/actions";
+import { ActionForm } from "@/components/ui/action-form";
+import { formatCommissionRate } from "@/domains/payments/breakdown";
+import { Button } from "@/components/ui/button";
+import {
+  canAcceptThreadOffer,
+  formatDayLabel,
+  formatMessageStamp,
+  sameDay,
+  type ThreadOffer,
+  type ThreadViewerSide,
+} from "@/domains/messaging/presentation";
 
 export type BubbleMessage = {
   id: string;
@@ -7,14 +18,20 @@ export type BubbleMessage = {
   senderUserId: string | null;
   isSystem: boolean;
   createdAt: Date;
+  offer?: ThreadOffer | null;
 };
 
 export function MessageBubbles({
   messages,
   currentUserId,
+  viewerSide = null,
+  commissionRateBps = null,
 }: {
   messages: BubbleMessage[];
   currentUserId: string;
+  viewerSide?: ThreadViewerSide;
+  /** Brand viewers only: the current Woosh platform fee rate (basis points). */
+  commissionRateBps?: number | null;
 }) {
   if (!messages.length) {
     return (
@@ -49,6 +66,42 @@ export function MessageBubbles({
               )}
             >
               <p className="whitespace-pre-wrap break-words">{message.body}</p>
+              {message.isSystem &&
+              message.offer &&
+              canAcceptThreadOffer(message.offer, {
+                userId: currentUserId,
+                side: viewerSide,
+              }) ? (
+                <ActionForm
+                  action={acceptOfferAction}
+                  successTitle="Offer accepted"
+                  successDescription="The other party has been notified of your agreement."
+                  className="mt-2 flex justify-center pb-0.5"
+                >
+                  <input type="hidden" name="offerId" value={message.offer.id} />
+                  <Button type="submit" size="sm">
+                    Accept {message.offer.amount.toLocaleString()}{" "}
+                    {message.offer.currency}
+                  </Button>
+                </ActionForm>
+              ) : null}
+              {message.isSystem &&
+              message.offer &&
+              viewerSide === "brand" &&
+              canAcceptThreadOffer(message.offer, {
+                userId: currentUserId,
+                side: viewerSide,
+              }) ? (
+                <p className="mt-1 text-[0.6875rem]">
+                  Agreeing sets the creator&apos;s compensation. Woosh&apos;s
+                  platform fee
+                  {commissionRateBps != null
+                    ? ` (${formatCommissionRate(commissionRateBps)} today)`
+                    : ""}{" "}
+                  is added on top when you accept the creator, and you see the
+                  total first.
+                </p>
+              ) : null}
               {message.isSystem ? null : (
                 <time
                   dateTime={message.createdAt.toISOString()}

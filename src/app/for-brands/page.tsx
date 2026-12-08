@@ -18,7 +18,7 @@ import { breadcrumbSchema, faqSchemaFrom } from "@/lib/seo-schema";
 export const metadata = pageMetadata({
   title: "Run campaigns without the group chat",
   description:
-    "Claimed Instagram, TikTok and YouTube. Fund the brief before you select. Add brand lines with their own wallets. One thread. Zero platform fee.",
+    "Claimed Instagram, TikTok and YouTube. Fund the brief before you select. Add brand lines with their own wallets. One thread. A clear platform fee on each hire, shown before you accept.",
   path: "/for-brands",
 });
 
@@ -57,7 +57,7 @@ export default function ForBrandsPage() {
       <AudienceHero
         kicker="{For brands}"
         title="Stop running campaigns in WhatsApp."
-        lede="Claimed Instagram, TikTok, YouTube. Fund the brief, then pick who runs it. One thread. We take 0%."
+        lede="Claimed Instagram, TikTok, YouTube. Fund the brief, then pick who runs it. One thread. One clear platform fee per hire."
         primaryHref="/register?type=brand"
         primaryLabel="Sign up"
         secondaryHref="/pricing"
@@ -160,7 +160,7 @@ export default function ForBrandsPage() {
               .
             </p>
           </div>
-          <ProductFrame title="wuush.app / campaign thread">
+          <ProductFrame title="woosh.app / campaign thread">
             <ThreadMock />
           </ProductFrame>
         </div>
@@ -172,7 +172,7 @@ export default function ForBrandsPage() {
       />
       <AudienceClose
         title="Open the brand seat."
-        lede="Creators claim and get paid. You fund, pick, settle — a wallet per brand line. We take 0%."
+        lede="Creators claim and get paid in full. You fund, pick, settle — a wallet per brand line. The platform fee is shown before you accept."
         primaryHref="/register?type=brand"
         primaryLabel="Sign up"
         secondaryHref="/for-creators"

@@ -83,8 +83,9 @@ See [`UX_AUDIT.md`](./UX_AUDIT.md). Categories/languages/industries are taxonomy
 ## Slice 12 — Production creator money system
 - Verified Paystack bank onboarding with account-name resolution, masked display, encrypted account numbers and recipient creation
 - Serializable wallet commitments with a database non-negative balance constraint and strict finance/tenant permissions
-- Creator earnings move through secured, approved, 72-hour release window, processing, paid, failed, disputed and reversed states
-- Automatic payout and reconciliation job at `POST /api/internal/payment-releases`, authenticated by `WOOSH_CRON_SECRET`
+- Creator earnings move through reserved, on hold (72 hours after final approval), ready to withdraw, withdrawal processing, paid, failed, disputed and reversed states
+- Creator-initiated withdrawals: the creator presses Withdraw after the 72-hour hold (`POST /api/creators/me/earnings/:id/withdraw`); the backend refuses earlier withdrawals with the exact availability time. Nothing pays out automatically
+- Optional reconciliation for lost webhooks at `POST /api/internal/payout-reconciliation`, authenticated by `WOOSH_CRON_SECRET`; it never starts a transfer
 - Payment disputes freeze release; platform ops can release payout or refund the committed creator rate to the brand wallet
 - Creator Earnings and brand Payments expose balances, release dates, provider attempts, failures, ledger activity and support entry points
 - Immutable creator statements and brand receipts download as relationship-scoped PDFs
@@ -125,7 +126,7 @@ The seed includes both a direct brand and multi-brand agency, funded wallets and
 
 ## Money operations
 - Production must set `PAYSTACK_SECRET_KEY`, `PAYSTACK_PUBLIC_KEY`, `PAYOUT_ACCOUNT_ENCRYPTION_KEY` and `WOOSH_CRON_SECRET`. Test credits and test payouts fail closed when `NODE_ENV=production`.
-- Call `POST /api/internal/payment-releases` at least every 15 minutes with `Authorization: Bearer $WOOSH_CRON_SECRET`; it releases eligible obligations and reconciles transfers stuck in `PROCESSING` for 30 minutes.
+- Creators start every payout themselves after the 72-hour hold; no scheduler is needed to pay anyone. Optionally call `POST /api/internal/payout-reconciliation` with `Authorization: Bearer $WOOSH_CRON_SECRET` to settle withdrawals stuck in `PROCESSING` for 30 minutes when a webhook is lost (a creator checking on a stuck withdrawal also triggers this for their own payment).
 - Keep Paystack webhook delivery enabled for `/api/paystack/webhook`. Failed events are retained in `ProviderWebhookEvent` for replay/debugging.
 - Bank account edits always resolve and create a new transfer recipient. Full account numbers are encrypted and never returned to the UI or financial PDFs.
 - Statements snapshot paid obligations for one calendar month. Brand receipts are generated once after payout success and remain immutable.

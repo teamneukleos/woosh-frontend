@@ -1,6 +1,6 @@
 ---
 title: Creator payouts, NUBAN, and what you see before you accept
-description: Creators on Woosh get paid in NGN to a verified NUBAN. Woosh takes 0% platform fee. There are no public star ratings.
+description: Creators on Woosh get paid in NGN to a verified NUBAN. Woosh takes nothing from the creator's rate. There are no public star ratings.
 date: 2026-08-20
 slug: creator-payouts-nuban
 audience: creators
@@ -17,7 +17,7 @@ Invites from a brand attach as pending until you join. Claiming is the step that
 
 ## Money before you say yes
 
-Before you accept work, you should see the **rate you will be paid**. Woosh takes **0% platform fee**. If the number is not obvious, do not treat a chat rate as the contract. The product is supposed to show the rate on the job, not hide it in a PDF.
+Before you accept work, you should see the **rate you will be paid**. Woosh takes **nothing from your rate**; any platform fee is paid by the brand. If the number is not obvious, do not treat a chat rate as the contract. The product is supposed to show the rate on the job, not hide it in a PDF.
 
 Payouts go to the NUBAN you verify. Bank details are not something you paste into a group for the intern to copy.
 

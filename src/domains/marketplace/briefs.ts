@@ -2,6 +2,11 @@ import { z } from "zod";
 import { api } from "@/lib/api";
 import { asDate } from "@/lib/nest";
 import type { SocialChannel } from "@/lib/enums";
+import type { BriefLink } from "@/domains/marketplace/brief-replacement";
+import type {
+  ApplicationQuote,
+  BrandPaymentBreakdown,
+} from "@/domains/payments/breakdown";
 
 const briefSchema = z.object({
   brandId: z.string().min(1),
@@ -41,8 +46,13 @@ type NestBrief = {
   distribution: string;
   rateMode: string;
   rateAmount: number | null;
+  rateMin?: number | null;
+  rateMax?: number | null;
   currency: string;
   channels: SocialChannel[];
+  objective?: string | null;
+  category?: string | null;
+  deliverables?: unknown;
   applicationCount?: number;
   brand?: { id: string; name: string };
   applications?: Array<{
@@ -66,7 +76,16 @@ type NestBrief = {
       createdById?: string;
       status?: string;
     }>;
+    /** Brand view only: what this hire costs the brand, calculated by the backend. */
+    brandPayment?:
+      | (BrandPaymentBreakdown & {
+          compensationBasis?: string | null;
+          awaitingAgreement?: boolean;
+        })
+      | null;
   }>;
+  /** Brand view only: the commission rate (basis points) a new accept would use now. */
+  commissionRateBps?: number;
   invitations?: Array<{
     id: string;
     creatorProfileId: string | null;
@@ -75,6 +94,17 @@ type NestBrief = {
     message?: string | null;
     creator?: { id: string; displayName: string } | null;
     prospect?: { id: string; handle: string; displayName: string | null } | null;
+    /** Brand view only: how an unclaimed creator is being reached. */
+    outreach?: {
+      state:
+        | "CLAIMED"
+        | "CONTACTED"
+        | "EMAIL_SENT"
+        | "AWAITING_OUTREACH"
+        | "EMAIL_UNCONFIRMED";
+      reason: "NO_EMAIL" | "EMAIL_FAILED" | null;
+      contactedAt: string | null;
+    } | null;
   }>;
   myApplication?: {
     id: string;
@@ -91,6 +121,15 @@ type NestBrief = {
   eligibility?: unknown;
   rights?: unknown;
   timing?: unknown;
+  updatedAt?: string;
+  /** The published brief this draft was duplicated from (it replaces that brief). */
+  duplicatedFromId?: string | null;
+  /** Set once this brief was paused in favour of an approved replacement. */
+  replacedById?: string | null;
+  /** Brand view only. */
+  duplicatedFrom?: BriefLink | null;
+  replacedBy?: BriefLink | null;
+  duplicates?: BriefLink[];
 };
 
 export async function createBrief(
@@ -112,6 +151,23 @@ export async function publishBrief(briefId: string, _actorId?: string) {
   return api(`/briefs/${briefId}/publish`, { method: "POST" });
 }
 
+export async function closeBrief(briefId: string) {
+  return api(`/briefs/${briefId}/close`, { method: "POST" });
+}
+
+/** New DRAFT copied from a published brief; the original is not changed. */
+export async function duplicateBrief(briefId: string) {
+  return api<NestBrief>(`/briefs/${briefId}/duplicate`, { method: "POST" });
+}
+
+/** Edit a DRAFT. Only the fields sent change; the backend refuses non-drafts. */
+export async function updateBriefDraft(
+  briefId: string,
+  body: Record<string, unknown> & { expectedUpdatedAt?: string },
+) {
+  return api<NestBrief>(`/briefs/${briefId}`, { method: "PATCH", body });
+}
+
 export type BrandApplication = {
   id: string;
   status: string;
@@ -125,6 +181,8 @@ export type BrandApplication = {
     avatarStatus?: string;
   };
   brief: { id: string; title: string; status: string };
+  /** What accepting this creator would reserve, calculated by the backend. */
+  brandPayment?: ApplicationQuote | null;
 };
 
 export async function listBrandApplications(brandId: string) {

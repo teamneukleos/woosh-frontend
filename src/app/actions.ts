@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
+import { expectedActionFailure } from "@/lib/action-result";
 import { setActiveBrandId } from "@/lib/brand-cookie";
 import { getWorkspaceContext } from "@/lib/workspace";
 import { createProspect } from "@/domains/creator/prospects";
@@ -14,12 +15,26 @@ import {
 import {
   createBrief,
   publishBrief,
+  closeBrief,
   applyToBrief,
+  getBrief,
+  duplicateBrief,
+  updateBriefDraft,
 } from "@/domains/marketplace/briefs";
+import {
+  buildDraftUpdate,
+  type ComposerValues,
+} from "@/domains/marketplace/brief-replacement";
+import {
+  invitedTargetKeys,
+  runInviteBatch,
+  type BatchInviteResult,
+} from "@/domains/marketplace/batch-invite";
 import {
   shortlist,
   decline,
   acceptApplication,
+  acceptExpectationFromForm,
 } from "@/domains/marketplace/selection";
 import { counterOffer, acceptOffer } from "@/domains/commercial/offers";
 import { sendMessage } from "@/domains/messaging/threads";
@@ -28,13 +43,21 @@ import {
   requestRevision,
   approveDeliverable,
 } from "@/domains/campaign/deliverables";
-import { initiatePayout } from "@/domains/payments/ledger";
+import { withdrawEarning } from "@/domains/payments/ledger";
+import {
+  WITHDRAWAL_UNCONFIRMED,
+  withdrawalOutcomeUnknown,
+  withdrawalToast,
+} from "@/domains/payments/withdrawal";
 import {
   approveBrief,
   rejectBrief,
   verifyOrganisation,
   adminSeedProspects,
+  renewInviteClaimLink,
   setUserAdmin,
+  updateInviteOutreach,
+  type OutreachChannel,
   moderateCreatorMedia,
   moderateCreatorProfile,
 } from "@/domains/trust/admin";
@@ -51,6 +74,7 @@ import {
   requestPasswordReset,
   resetPassword,
   acceptTeamInvite,
+  type BriefInviteDelivery,
 } from "@/domains/organisation/invites";
 import {
   completeDevOAuth,
@@ -97,6 +121,10 @@ import {
   updateNotificationPreferences,
 } from "@/domains/identity/account-settings";
 import { replayPaystackWebhook } from "@/domains/payments/webhooks";
+import {
+  parseCommissionPercent,
+  updateCommissionRate,
+} from "@/domains/payments/commission";
 import { verifyAndSavePayoutAccount } from "@/domains/payments/payout-account";
 import {
   createPaymentDispute,
@@ -316,6 +344,101 @@ export async function publishBriefAction(formData: FormData) {
   revalidatePath("/app/briefs");
 }
 
+export async function closeBriefAction(formData: FormData) {
+  const user = await requireUser();
+  await closeBrief(String(formData.get("briefId")));
+  revalidatePath("/app/briefs");
+  revalidatePath(`/app/briefs/${String(formData.get("briefId"))}`);
+}
+
+/** Published briefs are never edited: copy one into a new draft and open it for editing. */
+export async function duplicateBriefAction(formData: FormData) {
+  await requireUser();
+  const briefId = String(formData.get("briefId") || "");
+  let copyId: string;
+  try {
+    copyId = (await duplicateBrief(briefId)).id;
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't duplicate brief");
+    if (failure) return failure;
+    throw error;
+  }
+  revalidatePath("/app/briefs");
+  revalidatePath(`/app/briefs/${briefId}`);
+  redirect(`/app/briefs/${copyId}/edit`);
+}
+
+/** Save a DRAFT from the composer, optionally submitting it afterwards. */
+export async function updateBriefDraftAction(formData: FormData) {
+  const user = await requireUser();
+  const briefId = String(formData.get("briefId") || "");
+  if (!briefId) throw new Error("Missing brief");
+  const field = (name: string) => String(formData.get(name) ?? "");
+  const form: ComposerValues = {
+    title: field("title"),
+    description: field("description"),
+    distribution: field("distribution") || "OPEN",
+    rateMode: field("rateMode") || "FIXED_NON_NEGOTIABLE",
+    rateAmount: field("rateAmount"),
+    rateMin: field("rateMin"),
+    rateMax: field("rateMax"),
+    deliverableTitle: field("deliverableTitle"),
+    channels: formData.getAll("channels").map(String),
+    category: field("category"),
+    minFollowers: field("minFollowers"),
+    locations: field("locations"),
+    languages: field("languages"),
+    applicationDeadline: field("applicationDeadline"),
+    postingWindow: field("postingWindow"),
+    contentDue: field("contentDue"),
+    rightsUsage: field("rightsUsage"),
+  };
+
+  const submit = formData.get("publish") === "1";
+  if (submit && form.applicationDeadline) {
+    const deadline = new Date(`${form.applicationDeadline}T23:59:59.999`);
+    if (deadline <= new Date()) {
+      return {
+        ok: false as const,
+        title: "Couldn't submit",
+        message: "Set an application deadline in the future before submitting.",
+      };
+    }
+  }
+
+  try {
+    // Merge into the stored draft so fields the composer does not show are kept.
+    const current = await getBrief(briefId, user.id!);
+    const body = buildDraftUpdate(current, form, {
+      applicationDeadline: field("initialApplicationDeadline"),
+    });
+    await updateBriefDraft(briefId, {
+      ...body,
+      expectedUpdatedAt: field("expectedUpdatedAt") || undefined,
+    });
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't save draft");
+    if (failure) return failure;
+    throw error;
+  }
+  if (submit) {
+    try {
+      await publishBrief(briefId, user.id!);
+    } catch (error) {
+      const failure = expectedActionFailure(error, "Saved, but not submitted");
+      if (!failure) throw error;
+      revalidatePath(`/app/briefs/${briefId}`);
+      return {
+        ...failure,
+        message: `Your changes were saved. ${failure.message} Open the brief to submit it.`,
+      };
+    }
+  }
+  revalidatePath("/app/briefs");
+  revalidatePath(`/app/briefs/${briefId}`);
+  redirect(`/app/briefs/${briefId}`);
+}
+
 export async function applyToBriefAction(formData: FormData) {
   const user = await requireUser();
   const ctx = await getWorkspaceContext(user.id!);
@@ -336,18 +459,53 @@ export async function applyToBriefAction(formData: FormData) {
   redirect(`/app/jobs/${formData.get("briefId")}`);
 }
 
+
 export async function pipelineAction(formData: FormData) {
   const user = await requireUser();
   const applicationId = String(formData.get("applicationId"));
   const action = String(formData.get("action"));
 
-  if (action === "shortlist") await shortlist(applicationId, user.id!);
-  if (action === "decline") await decline(applicationId, user.id!);
-  if (action === "accept") await acceptApplication(applicationId, user.id!);
+  if (action === "shortlist") {
+    await shortlist(applicationId, user.id!);
+  }
+
+  if (action === "decline") {
+    try {
+      await decline(applicationId, user.id!);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 400) {
+        return {
+          ok: false as const,
+          message: error.message,
+        };
+      }
+
+      throw error;
+    }
+  }
+
+  if (action === "accept") {
+    try {
+      await acceptApplication(
+        applicationId,
+        user.id!,
+        acceptExpectationFromForm(formData),
+      );
+    } catch (error) {
+      const failure = expectedActionFailure(error, "Couldn't accept application");
+      if (failure) {
+        // Show the current amounts straight away (e.g. after a 409 "amount changed").
+        revalidatePath("/app/briefs", "layout");
+        return failure;
+      }
+      throw error;
+    }
+  }
 
   revalidatePath("/app/briefs");
   revalidatePath("/app/campaigns");
 }
+
 
 export async function counterOfferAction(formData: FormData) {
   const user = await requireUser();
@@ -363,10 +521,16 @@ export async function counterOfferAction(formData: FormData) {
 
 export async function acceptOfferAction(formData: FormData) {
   const user = await requireUser();
-  await acceptOffer({
-    offerId: String(formData.get("offerId")),
-    actorUserId: user.id!,
-  });
+  try {
+    await acceptOffer({
+      offerId: String(formData.get("offerId")),
+      actorUserId: user.id!,
+    });
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't accept offer");
+    if (failure) return failure;
+    throw error;
+  }
   revalidatePath("/app/briefs");
   revalidatePath("/app/jobs");
   revalidatePath("/app/work");
@@ -473,17 +637,6 @@ export async function approveDeliverableAction(formData: FormData) {
   revalidatePath("/app/campaigns");
   revalidatePath("/app/earnings");
   revalidatePath("/app/work");
-}
-
-export async function markPaidAction(formData: FormData) {
-  const user = await requireUser();
-  const obligationId = String(formData.get("obligationId"));
-  await initiatePayout({
-    obligationId,
-    actorUserId: user.id!,
-  });
-  revalidatePath("/app/earnings");
-  revalidatePath("/app/payments");
 }
 
 export async function walletTopUpAction(formData: FormData) {
@@ -851,7 +1004,7 @@ export async function inviteToBriefAction(formData: FormData) {
     : target.startsWith("prospect:")
       ? undefined
       : target || undefined;
-  await inviteToBrief({
+  const invite = await inviteToBrief({
     briefId: String(formData.get("briefId")),
     creatorProfileId,
     prospectId,
@@ -864,6 +1017,81 @@ export async function inviteToBriefAction(formData: FormData) {
   revalidatePath("/app/creators");
   if (prospectId) {
     revalidatePath(`/app/creators/${prospectId}`);
+  }
+  return inviteDeliveryResult(invite.delivery);
+}
+
+/**
+ * Invite several creators to one brief. Each one goes through the same single-invite
+ * call as inviteToBriefAction, so per-creator invitation, claim-email and admin-outreach
+ * behaviour is unchanged. Creators already invited to the brief are skipped (re-inviting
+ * would reset their invitation), and one failure never stops the rest.
+ */
+export async function inviteCreatorsToBriefAction(input: {
+  briefId: string;
+  targets: string[];
+  message?: string;
+}): Promise<{ results: BatchInviteResult[] }> {
+  const user = await requireUser();
+  const briefId = String(input.briefId || "");
+  if (!briefId) throw new Error("Missing brief");
+  const message = input.message?.trim() || undefined;
+
+  // Current invitations, checked on the server so a stale page can't re-invite anyone.
+  const brief = await getBrief(briefId, user.id!);
+  const results = await runInviteBatch({
+    targets: Array.isArray(input.targets) ? input.targets.map(String) : [],
+    alreadyInvited: invitedTargetKeys(brief.invitations ?? []),
+    send: (target) =>
+      inviteToBrief({
+        briefId,
+        creatorProfileId: target.kind === "claimed" ? target.id : undefined,
+        prospectId: target.kind === "prospect" ? target.id : undefined,
+        message,
+        actorUserId: user.id!,
+      }),
+  });
+
+  revalidatePath("/app/briefs");
+  revalidatePath(`/app/briefs/${briefId}`);
+  revalidatePath("/app/invitations");
+  revalidatePath("/app/creators");
+  for (const result of results) {
+    if (result.key.startsWith("prospect:") && result.outcome !== "failed") {
+      revalidatePath(`/app/creators/${result.key.slice("prospect:".length)}`);
+    }
+  }
+  return { results };
+}
+
+/** Toast copy that says what actually happened to the invitation. */
+function inviteDeliveryResult(delivery: BriefInviteDelivery | undefined) {
+  switch (delivery?.channel) {
+    case "ADMIN_OUTREACH":
+      return {
+        ok: true as const,
+        title: "Invitation saved",
+        message:
+          "This creator has no email on file. The Woosh team will contact them and share the claim link. You don't need to reach out.",
+      };
+    case "EMAIL":
+      if (delivery.status === "sent") {
+        return {
+          ok: true as const,
+          title: "Invitation sent",
+          message: "We emailed the creator a link to claim their profile and view the brief.",
+        };
+      }
+      return {
+        ok: false as const,
+        title: "Invitation saved, but the email wasn't sent",
+        message:
+          delivery.status === "not_configured"
+            ? "Email isn't configured on this server, so nothing was sent. The Woosh team can follow up from the outreach queue."
+            : "Our email provider didn't accept the message. The Woosh team will follow up from the outreach queue.",
+      };
+    default:
+      return { ok: true as const, title: "Invitation sent" };
   }
 }
 
@@ -947,6 +1175,39 @@ export async function savePayoutAccountAction(formData: FormData) {
 
   revalidatePath("/app/profile");
   revalidatePath("/app/earnings");
+}
+
+/**
+ * The creator withdraws (or retries) one payment after its 72-hour hold. The backend
+ * enforces ownership, the hold and every payout safeguard; refusals (for example
+ * "still in the 72-hour hold until …") come back as a readable message.
+ */
+export async function withdrawEarningAction(formData: FormData) {
+  await requireUser();
+  const obligationId = String(formData.get("obligationId") ?? "").trim();
+  if (!obligationId) {
+    return { ok: false as const, title: "Couldn't withdraw", message: "Missing payment." };
+  }
+  let response: Awaited<ReturnType<typeof withdrawEarning>>;
+  try {
+    response = await withdrawEarning(obligationId);
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't withdraw");
+    if (failure) {
+      revalidatePath("/app/earnings");
+      return failure;
+    }
+    // Unreachable, timed out or 5xx: the transfer may or may not have started. Never
+    // claim either; the backend settles it under its reference.
+    if (withdrawalOutcomeUnknown(error)) {
+      revalidatePath("/app/earnings");
+      return WITHDRAWAL_UNCONFIRMED;
+    }
+    throw error;
+  }
+  revalidatePath("/app/earnings");
+  // The toast reflects what the backend did: processing, already paid or failed.
+  return withdrawalToast(response);
 }
 
 export async function createPaymentDisputeAction(formData: FormData) {
@@ -1042,6 +1303,31 @@ export async function replayPaystackWebhookAction(formData: FormData) {
   revalidatePath("/app/admin");
 }
 
+/**
+ * Platform admin: sets the global Woosh commission for hires accepted from now on.
+ * The backend enforces admin access and validation; this only pre-checks the input.
+ */
+export async function updateCommissionRateAction(formData: FormData) {
+  await requireUser();
+  const ratePercent = parseCommissionPercent(formData.get("ratePercent"));
+  if (ratePercent === null) {
+    return {
+      ok: false as const,
+      title: "Couldn't save the rate",
+      message: "Enter a percentage from 0 to 100 with at most two decimal places.",
+    };
+  }
+  try {
+    await updateCommissionRate(ratePercent);
+  } catch (error) {
+    const failure = expectedActionFailure(error, "Couldn't save the rate");
+    if (failure) return failure;
+    throw error;
+  }
+  revalidatePath("/app/admin");
+  revalidatePath("/app/admin/commission");
+}
+
 export async function requestPasswordResetAction(
   _previous: { ok: boolean; message?: string },
   formData: FormData,
@@ -1102,6 +1388,48 @@ export async function adminRejectBriefAction(formData: FormData) {
     user.id!,
     String(formData.get("reason") || "") || undefined,
   );
+  revalidatePath("/app/admin");
+}
+
+const OUTREACH_CHANNELS: OutreachChannel[] = ["INSTAGRAM_DM", "TEXT", "EMAIL", "OTHER"];
+
+/** Admin confirms (or undoes) that they manually contacted an unclaimed creator. */
+export async function adminUpdateInviteOutreachAction(formData: FormData) {
+  const user = await requireUser();
+  const ctx = await getWorkspaceContext(user.id!);
+  if (!ctx?.user.isPlatformAdmin) throw new Error("Admin only");
+  const contacted = formData.get("contacted") === "1";
+  const channel = String(formData.get("channel") || "") as OutreachChannel;
+  if (contacted && !OUTREACH_CHANNELS.includes(channel)) {
+    return { ok: false as const, message: "Choose how you contacted the creator." };
+  }
+  try {
+    await updateInviteOutreach(String(formData.get("invitationId")), {
+      contacted,
+      ...(contacted ? { channel } : {}),
+      note: String(formData.get("note") || "").trim() || undefined,
+    });
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: error instanceof Error ? error.message : "Couldn't update outreach.",
+    };
+  }
+  revalidatePath("/app/admin");
+}
+
+export async function adminRenewClaimLinkAction(formData: FormData) {
+  const user = await requireUser();
+  const ctx = await getWorkspaceContext(user.id!);
+  if (!ctx?.user.isPlatformAdmin) throw new Error("Admin only");
+  try {
+    await renewInviteClaimLink(String(formData.get("invitationId")));
+  } catch (error) {
+    return {
+      ok: false as const,
+      message: error instanceof Error ? error.message : "Couldn't create a claim link.",
+    };
+  }
   revalidatePath("/app/admin");
 }
 

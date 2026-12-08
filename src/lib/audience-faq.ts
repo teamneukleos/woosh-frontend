@@ -3,7 +3,7 @@ export type AudienceFaqItem = { q: string; a: string };
 export const brandAudienceFaqs: AudienceFaqItem[] = [
   {
     q: "When do I put money on it?",
-    a: "Draft whenever. Accept is when money moves. The rate leaves the wallet. We take 0%. There is no “pay after they post”.",
+    a: "Draft whenever. Accept is when money moves. The rate plus Woosh’s platform fee leaves the wallet, and you see the total before you accept. There is no “pay after they post”.",
   },
   {
     q: "Can I invite someone who is not on Woosh?",
@@ -26,7 +26,7 @@ export const creatorAudienceFaqs: AudienceFaqItem[] = [
   },
   {
     q: "When do I get paid?",
-    a: "After they approve the work: 72 hours, then Paystack to your verified NUBAN. We take 0%. Paystack processing is on them, not us.",
+    a: "After they approve the work there is a 72-hour hold. Then you withdraw from Earnings to your verified NUBAN through Paystack. We take nothing from your rate. Paystack processing is on them, not us.",
   },
   {
     q: "Which apps count?",
@@ -45,7 +45,7 @@ export const agencyAudienceFaqs: AudienceFaqItem[] = [
   },
   {
     q: "Can client money mix?",
-    a: "No. Each client has a ledger. Switch context, duplicate the brief, fund that wallet. We take 0% from every one of them.",
+    a: "No. Each client has a ledger. Switch context, duplicate the brief, fund that wallet. Every hire shows the same clear platform fee before you accept.",
   },
   {
     q: "Will a new client get reviewed?",

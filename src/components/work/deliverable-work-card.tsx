@@ -145,7 +145,7 @@ export function DeliverableWorkCard({
                   required
                   placeholder="https://drive.google.com/..."
                 />
-                <Button type="submit" variant="secondary">
+                <Button type="submit" size="control" variant="secondary">
                   Submit link
                 </Button>
               </ActionForm>
@@ -168,7 +168,9 @@ export function DeliverableWorkCard({
                 required
                 placeholder="Published post URL"
               />
-              <Button type="submit">Mark content live</Button>
+              <Button type="submit" size="control">
+                Mark content live
+              </Button>
             </ActionForm>
           ) : null}
           {latest &&
@@ -180,7 +182,7 @@ export function DeliverableWorkCard({
             >
               <input type="hidden" name="submissionId" value={latest.id} />
               <Input name="title" required defaultValue={deliverable.title} />
-              <Button type="submit" variant="secondary">
+              <Button type="submit" size="control" variant="secondary">
                 Add to portfolio
               </Button>
             </ActionForm>
@@ -207,13 +209,14 @@ export function DeliverableWorkCard({
                   placeholder="Specific revision feedback"
                   className="min-w-0 w-full"
                 />
-                <Button type="submit" variant="secondary">
+                <Button type="submit" size="control" variant="secondary">
                   Request revision
                 </Button>
               </ActionForm>
               <ActionForm
                 action={approveDeliverableAction}
                 successTitle="Deliverable approved"
+                successDescription="If this was the creator's final deliverable, their reserved payment is released after a 72-hour hold."
               >
                 <input
                   type="hidden"
@@ -221,6 +224,10 @@ export function DeliverableWorkCard({
                   value={deliverable.id}
                 />
                 <Button type="submit">Approve</Button>
+                <p className="mt-2 text-xs text-[var(--text-muted)]">
+                  Approving the final deliverable schedules the creator&apos;s payout
+                  from the funds already reserved, after a 72-hour hold.
+                </p>
               </ActionForm>
             </>
           ) : null}
@@ -261,7 +268,11 @@ export function DeliverableWorkCard({
                     placeholder="Engagement"
                   />
                 </div>
-                <Button type="submit" variant="secondary">
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  className="sm:justify-self-start"
+                >
                   Save metrics
                 </Button>
               </ActionForm>

@@ -454,7 +454,7 @@ export default async function ProfilePage({
                 className="mt-3"
               >
                 <input type="hidden" name="ratePackageId" value={rate.id} />
-                <Button type="submit" size="sm" variant="ghost">
+                <Button type="submit" size="sm" variant="danger-outline">
                   Remove
                 </Button>
               </ActionForm>
@@ -624,17 +624,16 @@ export default async function ProfilePage({
                     </Button>
                   </ActionForm>
                 </details>
-                <ActionForm
-                  action={deletePortfolioItemAction}
-                  successTitle="Portfolio item deleted"
-                  className="mt-3"
-                >
-                  <input type="hidden" name="itemId" value={item.id} />
-                  <Button type="submit" size="sm" variant="ghost">
-                    Delete
-                  </Button>
-                </ActionForm>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <ActionForm
+                    action={deletePortfolioItemAction}
+                    successTitle="Portfolio item deleted"
+                  >
+                    <input type="hidden" name="itemId" value={item.id} />
+                    <Button type="submit" size="sm" variant="danger-outline">
+                      Delete
+                    </Button>
+                  </ActionForm>
                   <ActionForm
                     action={reorderPortfolioItemsAction}
                     successTitle="Portfolio reordered"
@@ -647,7 +646,7 @@ export default async function ProfilePage({
                     <Button
                       type="submit"
                       size="sm"
-                      variant="ghost"
+                      variant="secondary"
                       disabled={index === 0}
                     >
                       Move earlier
@@ -665,7 +664,7 @@ export default async function ProfilePage({
                     <Button
                       type="submit"
                       size="sm"
-                      variant="ghost"
+                      variant="secondary"
                       disabled={index === profile.portfolioItems.length - 1}
                     >
                       Move later

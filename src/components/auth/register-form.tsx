@@ -29,7 +29,7 @@ const ROLES = [
   {
     value: "creator",
     title: "Creator",
-    body: "Claim the handle. Connect the apps. Get paid. We take 0%.",
+    body: "Claim the handle. Connect the apps. Get paid. We take nothing from your rate.",
   },
 ] as const;
 

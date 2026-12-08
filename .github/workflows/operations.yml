@@ -2,29 +2,43 @@ name: Production operations
 
 on:
   workflow_dispatch:
+    inputs:
+      job:
+        description: Operation to run (manual runs execute only this one)
+        type: choice
+        default: payout-reconciliation
+        options:
+          - payout-reconciliation
+          - work-reminders
+          - social-metrics
+          - weekly-digests
   schedule:
-    - cron: "*/15 * * * *"
+    # Payout reconciliation, every 15 minutes off the quarter-hours (GitHub drops many runs
+    # at :00/:15/:30/:45). Only a safety net for lost webhooks: it never starts a transfer.
+    - cron: "4,19,34,49 * * * *"
     - cron: "7 * * * *"
     - cron: "17 2 * * *"
     - cron: "23 8 * * 1"
 
 concurrency:
-  group: woosh-production-operations-${{ github.event.schedule || 'manual' }}
+  group: woosh-production-operations-${{ github.event.schedule || inputs.job }}
   cancel-in-progress: false
 
 jobs:
-  payment-releases:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/15 * * * *'
+  # Creators start their own withdrawals after the 72-hour hold. This job only settles
+  # withdrawals already with Paystack whose webhook never arrived; it never sends money.
+  payout-reconciliation:
+    if: (github.event_name == 'workflow_dispatch' && inputs.job == 'payout-reconciliation') || github.event.schedule == '4,19,34,49 * * * *'
     runs-on: ubuntu-latest
     steps:
-      - name: Release eligible payments
+      - name: Reconcile creator withdrawals with Paystack
         run: |
           curl --fail-with-body --retry 2 --request POST \
             --header "Authorization: Bearer ${{ secrets.WOOSH_CRON_SECRET }}" \
-            "${{ secrets.WOOSH_APP_URL }}/api/internal/payment-releases"
+            "${{ secrets.WOOSH_APP_URL }}/api/internal/payout-reconciliation"
 
   work-reminders:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '7 * * * *'
+    if: (github.event_name == 'workflow_dispatch' && inputs.job == 'work-reminders') || github.event.schedule == '7 * * * *'
     runs-on: ubuntu-latest
     steps:
       - name: Send creator work reminders
@@ -34,7 +48,7 @@ jobs:
             "${{ secrets.WOOSH_APP_URL }}/api/internal/work-reminders"
 
   social-metrics:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 2 * * *'
+    if: (github.event_name == 'workflow_dispatch' && inputs.job == 'social-metrics') || github.event.schedule == '17 2 * * *'
     runs-on: ubuntu-latest
     steps:
       - name: Refresh stale social metrics
@@ -44,7 +58,7 @@ jobs:
             "${{ secrets.WOOSH_APP_URL }}/api/internal/social-metrics"
 
   weekly-digests:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '23 8 * * 1'
+    if: (github.event_name == 'workflow_dispatch' && inputs.job == 'weekly-digests') || github.event.schedule == '23 8 * * 1'
     runs-on: ubuntu-latest
     steps:
       - name: Send weekly notification digests
