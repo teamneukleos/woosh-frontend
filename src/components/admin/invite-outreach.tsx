@@ -53,16 +53,13 @@ export function outreachMessage(row: InviteOutreachRow) {
   const expires = formatDate(row.claimLink?.expiresAt ?? null);
   const note = row.message?.trim();
   return [
-    `Hi ${row.creatorName}, this is the Woosh team.`,
-    `${row.brand.name} found ${handle} and invited you to their brief "${row.brief.title}" on Woosh, where brands hire and pay creators.`,
-    note ? `Their note: "${note}"` : null,
-    `To see the brief, claim your free Woosh creator profile here:\n${row.claimLink?.url ?? ""}`,
-    expires
-      ? `The link is just for you and expires on ${expires}. Reply here if you have any questions.`
-      : "The link is just for you. Reply here if you have any questions.",
-  ]
-    .filter(Boolean)
-    .join("\n\n");
+  `Hi ${row.creatorName}, this is the Woosh team.`,
+  `${row.brand.name} found ${handle} and invited you to their brief “${row.brief.title}” on Woosh; a marketplace where brands hire creators and pay them for campaigns.`,
+  `This brief can pay up to ₦150,000. If you’re interested, reply here or join with this link: ${row.claimLink?.url ?? ""}`,
+  expires
+    ? `This link is just for you and expires on ${expires}. Reply here if you have any questions.`
+    : "This link is just for you. Reply here if you have any questions.",
+].filter(Boolean).join("\n\n");
 }
 
 function CopyButton({ text, label }: { text: string; label: string }) {
