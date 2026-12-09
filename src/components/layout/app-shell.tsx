@@ -13,11 +13,13 @@ import {
   LogOut,
   Menu,
   MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   X,
 } from "lucide-react";
 
-import { Logo } from "@/components/ui/logo";
+import { Logo, WooshMark } from "@/components/ui/logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
@@ -35,6 +37,12 @@ import { cn } from "@/lib/cn";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { nestSocketOrigin } from "@/lib/socket";
 import { nestRequest } from "@/lib/nest";
+import { sidebarCookie } from "@/lib/sidebar";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 type ShellBrand = { id: string; name: string };
 
@@ -49,6 +57,7 @@ export function AppShell({
   unreadMessages = 0,
   membershipRole,
   isPlatformAdmin = false,
+  initialSidebarCollapsed = false,
   signOutAction,
   children,
 }: {
@@ -62,11 +71,20 @@ export function AppShell({
   unreadMessages?: number;
   membershipRole?: string | null;
   isPlatformAdmin?: boolean;
+  /** Saved desktop sidebar preference, read from the cookie by the server layout. */
+  initialSidebarCollapsed?: boolean;
   signOutAction: () => Promise<void>;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(initialSidebarCollapsed);
+
+  function toggleSidebar() {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.cookie = sidebarCookie(next);
+  }
   const [liveUnreadMessages, setLiveUnreadMessages] = useState(unreadMessages);
 
   const refreshUnreadMessages = useCallback(async () => {
@@ -164,26 +182,49 @@ export function AppShell({
 
   return (
     <div className="flex min-h-full flex-1 bg-[var(--surface-base)]">
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col bg-[#07070a] px-3 py-4 text-white md:flex">
-        <div className="px-2 pb-4">
-          <Logo href="/app" light size="sm" />
-          {showActiveBrand ? (
-            <ActiveBrandName
-              name={activeBrandName!}
-              className="mt-3 truncate text-sm font-semibold tracking-[-0.01em] text-white"
-            />
-          ) : null}
-          <p
-            className={cn(
-              "text-[0.75rem] capitalize text-white/45",
-              showActiveBrand ? "mt-0.5" : "mt-3",
-            )}
-          >
-            {kind}
-          </p>
-        </div>
+      <aside
+        id="woosh-sidebar"
+        data-collapsed={collapsed ? "true" : "false"}
+        className={cn(
+          "sticky top-0 hidden h-dvh shrink-0 flex-col overflow-x-hidden bg-[#07070a] py-4 text-white transition-[width] duration-200 ease-out motion-reduce:transition-none md:flex",
+          collapsed ? "w-16 px-2" : "w-60 px-3",
+        )}
+      >
+        {collapsed ? (
+          <div className="flex flex-col items-center gap-2 pb-4">
+            <Link
+              href="/app"
+              aria-label="Woosh home"
+              className="grid size-10 place-items-center rounded-lg transition hover:bg-white/[0.06] focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)]"
+            >
+              <WooshMark light size={24} />
+            </Link>
+            <SidebarToggle collapsed onToggle={toggleSidebar} />
+          </div>
+        ) : (
+          <div className="px-2 pb-4">
+            <div className="flex items-center justify-between gap-2">
+              <Logo href="/app" light size="sm" />
+              <SidebarToggle collapsed={false} onToggle={toggleSidebar} />
+            </div>
+            {showActiveBrand ? (
+              <ActiveBrandName
+                name={activeBrandName!}
+                className="mt-3 truncate text-sm font-semibold tracking-[-0.01em] text-white"
+              />
+            ) : null}
+            <p
+              className={cn(
+                "text-[0.75rem] capitalize text-white/45",
+                showActiveBrand ? "mt-0.5" : "mt-3",
+              )}
+            >
+              {kind}
+            </p>
+          </div>
+        )}
 
-        {canSwitchBrand ? (
+        {canSwitchBrand && !collapsed ? (
           <div className="mb-3 px-0.5">
             <p className="px-2.5 pb-0.5 text-[0.6875rem] font-medium text-white/35">
               Switch brand
@@ -196,13 +237,22 @@ export function AppShell({
           </div>
         ) : null}
 
-        <nav className="flex flex-1 flex-col gap-4 overflow-y-auto pr-0.5">
-          {groups.map((group) => (
+        <nav
+          aria-label="Main"
+          className={cn(
+            "flex flex-1 flex-col overflow-y-auto overflow-x-hidden",
+            collapsed ? "gap-3" : "gap-4 pr-0.5",
+          )}
+        >
+          {groups.map((group, index) => (
             <div
               key={group.label ?? group.items[0]?.href}
-              className="flex flex-col gap-0.5"
+              className={cn(
+                "flex flex-col gap-0.5",
+                collapsed && index > 0 && "border-t border-white/10 pt-3",
+              )}
             >
-              {group.label ? (
+              {group.label && !collapsed ? (
                 <p className="px-2.5 pb-1 text-[0.6875rem] font-medium text-white/35">
                   {group.label}
                 </p>
@@ -215,6 +265,7 @@ export function AppShell({
                   active={isActive(item.href)}
                   unreadNotifications={unreadNotifications}
                   unreadMessages={liveUnreadMessages}
+                  collapsed={collapsed}
                 />
               ))}
             </div>
@@ -227,6 +278,7 @@ export function AppShell({
             email={userEmail}
             unreadNotifications={unreadNotifications}
             signOutAction={signOutAction}
+            collapsed={collapsed}
           />
         </div>
       </aside>
@@ -412,18 +464,49 @@ function ActiveBrandName({
   );
 }
 
+function SidebarToggle({
+  collapsed,
+  onToggle,
+}: {
+  collapsed: boolean;
+  onToggle: () => void;
+}) {
+  const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={label}
+          aria-controls="woosh-sidebar"
+          aria-expanded={!collapsed}
+          className="grid size-8 shrink-0 place-items-center rounded-lg text-white/45 transition hover:bg-white/[0.06] hover:text-white focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)]"
+        >
+          <Icon aria-hidden="true" className="size-4" strokeWidth={1.75} />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function SidebarLink({
   item,
   active,
   unreadNotifications = 0,
   unreadMessages = 0,
   onNavigate,
+  collapsed = false,
 }: {
   item: NavItem;
   active: boolean;
   unreadNotifications?: number;
   unreadMessages?: number;
   onNavigate?: () => void;
+  /** Desktop icon-only mode: label kept for screen readers and shown as a tooltip. */
+  collapsed?: boolean;
 }) {
   const showUnreadNotifications =
     item.href === "/app/notifications" && unreadNotifications > 0;
@@ -437,7 +520,7 @@ function SidebarLink({
 
   const showUnread = showUnreadNotifications || showUnreadMessages;
 
-  return (
+  const link = (
     <Link
       href={item.href}
       onClick={onNavigate}
@@ -448,7 +531,10 @@ function SidebarLink({
           : undefined
       }
       className={cn(
-        "flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[0.8125rem] font-medium tracking-[-0.01em] transition focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)]",
+        "flex items-center rounded-lg text-[0.8125rem] font-medium tracking-[-0.01em] transition focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)]",
+        collapsed
+          ? "relative mx-auto size-10 justify-center"
+          : "gap-2.5 px-2.5 py-1.5",
         active
           ? "bg-white/10 text-white"
           : "text-white/55 hover:bg-white/[0.06] hover:text-white",
@@ -460,12 +546,31 @@ function SidebarLink({
         strokeWidth={1.75}
       />
 
-      {item.label}
+      {collapsed ? <span className="sr-only">{item.label}</span> : item.label}
 
       {showUnread ? (
-        <UnreadCount count={unreadCount} tone="on-dark" />
+        collapsed ? (
+          <span
+            aria-hidden="true"
+            className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[var(--woosh-blue)] ring-2 ring-[#07070a]"
+          />
+        ) : (
+          <UnreadCount count={unreadCount} tone="on-dark" />
+        )
       ) : null}
     </Link>
+  );
+
+  if (!collapsed) return link;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{link}</TooltipTrigger>
+      <TooltipContent side="right">
+        {item.label}
+        {showUnread ? ` · ${formatUnreadCount(unreadCount)} unread` : ""}
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -474,38 +579,55 @@ function UserMenu({
   email,
   unreadNotifications = 0,
   signOutAction,
+  collapsed = false,
 }: {
   name?: string | null;
   email?: string | null;
   unreadNotifications?: number;
   signOutAction: () => Promise<void>;
+  /** Desktop icon-only mode: avatar only; the menu opens to the right. */
+  collapsed?: boolean;
 }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--woosh-blue)]"
+          aria-label={
+            collapsed ? `Account menu, ${name || email || "Account"}` : undefined
+          }
+          className={cn(
+            "flex items-center rounded-lg p-1.5 text-left transition hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--woosh-blue)]",
+            collapsed ? "mx-auto justify-center" : "w-full gap-2.5",
+          )}
         >
           <Avatar name={name || email || "User"} size="sm" />
 
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-white">
-              {name || "Account"}
-            </span>
-            <span className="block truncate text-xs text-white/45">
-              {email}
-            </span>
-          </span>
+          {collapsed ? null : (
+            <>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-white">
+                  {name || "Account"}
+                </span>
+                <span className="block truncate text-xs text-white/45">
+                  {email}
+                </span>
+              </span>
 
-          <ChevronsUpDown
-            aria-hidden="true"
-            className="size-4 text-white/45"
-          />
+              <ChevronsUpDown
+                aria-hidden="true"
+                className="size-4 text-white/45"
+              />
+            </>
+          )}
         </button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="start" className="w-56">
+      <DropdownMenuContent
+        align={collapsed ? "end" : "start"}
+        side={collapsed ? "right" : undefined}
+        className="w-56"
+      >
         <DropdownMenuLabel>Account</DropdownMenuLabel>
 
         <DropdownMenuItem asChild>

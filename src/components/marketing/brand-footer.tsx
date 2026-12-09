@@ -20,8 +20,11 @@ const account = [
 ];
 
 const social = [
-  { href: "https://www.instagram.com/woosh.app", channel: "INSTAGRAM" },
-  { href: "https://x.com/wooshapp", channel: "X" },
+  {
+    href: "https://www.instagram.com/joinwoosh?knvt=MXZtZXJ6YWcwcjZvaA%3D%3D&utm_source=qr",
+    channel: "INSTAGRAM",
+  },
+  { href: "https://x.com/joinwoosh?s=11", channel: "X" },
   { href: "https://www.youtube.com/@woosh.app", channel: "YOUTUBE" },
   { href: "https://www.facebook.com/woosh.app", channel: "FACEBOOK" },
 ] as const;
@@ -41,7 +44,7 @@ export function BrandFooter() {
                 <a
                   href={item.href}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   aria-label={socialLabel(item.channel) ?? item.channel}
                   className="inline-flex size-10 items-center justify-center rounded-full bg-mkt-ghost text-mkt-muted shadow-[0_2px_6px_rgb(18_20_26_/_0.08)] transition hover:bg-mkt-ghost-hover hover:text-mkt-fg"
                 >
