@@ -1,6 +1,8 @@
 
 import type { Metadata } from "next";
 
+import { cookies } from "next/headers";
+
 import { redirect } from "next/navigation";
 
 import { auth, signOut } from "@/lib/auth";
@@ -16,6 +18,8 @@ import { noIndex } from "@/lib/seo";
 import { countUnreadNotifications } from "@/domains/identity/notifications";
 
 import { countUnreadMessages } from "@/domains/messaging/threads";
+
+import { SIDEBAR_COOKIE, sidebarCollapsedFromCookie } from "@/lib/sidebar";
 
 export const metadata: Metadata = {
   robots: noIndex,
@@ -35,10 +39,14 @@ export default async function AppLayout({
 
   if (!ctx) redirect("/login");
 
-  const [unreadNotifications, unreadMessages] = await Promise.all([
+  const [unreadNotifications, unreadMessages, cookieStore] = await Promise.all([
     countUnreadNotifications(),
     countUnreadMessages(),
+    cookies(),
   ]);
+  const sidebarCollapsed = sidebarCollapsedFromCookie(
+    cookieStore.get(SIDEBAR_COOKIE)?.value,
+  );
 
   async function signOutAction() {
     "use server";
@@ -62,6 +70,7 @@ export default async function AppLayout({
         unreadMessages={unreadMessages}
         membershipRole={ctx.membership?.role}
         isPlatformAdmin={ctx.user.isPlatformAdmin}
+        initialSidebarCollapsed={sidebarCollapsed}
         signOutAction={signOutAction}
       >
         {children}
