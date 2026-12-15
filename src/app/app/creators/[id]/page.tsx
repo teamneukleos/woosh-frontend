@@ -16,6 +16,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { TextArea, Label, Select } from "@/components/ui/field";
 import { ActionForm } from "@/components/ui/action-form";
 import { CreatorIntel } from "@/components/creator/creator-intel";
+import { CreatorStrengthPanel } from "@/components/creator/creator-strength";
 import { ChannelMark } from "@/components/ui/social-icon";
 import { Avatar } from "@/components/ui/avatar";
 import { RemoteImage } from "@/components/ui/remote-image";
@@ -114,6 +115,8 @@ export default async function CreatorDetailPage({
                 </ul>
               ) : null}
             </Panel>
+
+            <CreatorStrengthPanel strength={prospect.strength} />
 
             <Panel>
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
