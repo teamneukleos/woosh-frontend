@@ -21,10 +21,7 @@ import { ChannelMark } from "@/components/ui/social-icon";
 import { Avatar } from "@/components/ui/avatar";
 import { RemoteImage } from "@/components/ui/remote-image";
 import { ApiError } from "@/lib/api";
-import {
-  formatCompact,
-  formatEngagement,
-} from "@/lib/discovery-stats";
+import { formatCompact } from "@/lib/discovery-stats";
 
 // Two-column shell: content fills the width, actions stay in a sticky sidebar.
 // From xl, like the job page: between 1024 and 1279px the app sidebar leaves too little
@@ -119,17 +116,13 @@ export default async function CreatorDetailPage({
             <CreatorStrengthPanel strength={prospect.strength} />
 
             <Panel>
-              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {[
                   {
                     label: "Followers",
                     value: formatCompact(
                       prospect.followers ?? prospect.followerEstimate,
                     ),
-                  },
-                  {
-                    label: "Engagement",
-                    value: formatEngagement(prospect.engagementRate),
                   },
                   {
                     label: "Avg likes",
@@ -155,7 +148,7 @@ export default async function CreatorDetailPage({
               </dl>
               <p className="mt-3 text-xs text-[var(--text-muted)]">
                 {prospect.metricSampleSize
-                  ? `Engagement is (avg likes + avg comments) ÷ followers from ${prospect.metricSampleSize} recent posts. Not verified until they connect.`
+                  ? `Avg likes from ${prospect.metricSampleSize} recent public posts. Not verified until they connect.`
                   : "Metrics appear after Graph enrich. Not verified until they connect."}
               </p>
             </Panel>
