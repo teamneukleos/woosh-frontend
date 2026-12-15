@@ -109,19 +109,29 @@ export function audienceCta(audience?: BlogAudience) {
     return {
       href: "/for-creators",
       label: "How creators get paid",
-      registerLabel: "Register as a creator",
+      registerHref: "/register?type=creator",
+      registerLabel: "Claim your name",
     };
   }
   if (audience === "agencies") {
     return {
       href: "/for-agencies",
       label: "Agency workspaces",
-      registerLabel: "Register an agency",
+      registerHref: "/register?type=agency",
+      registerLabel: "Open the agency seat",
     };
   }
   return {
     href: "/for-brands",
     label: "How brands run campaigns",
-    registerLabel: "Create a brand account",
+    registerHref: "/register?type=brand",
+    registerLabel: "For brands",
   };
+}
+
+export function audienceLabel(audience?: BlogAudience) {
+  if (audience === "creators") return "Creators";
+  if (audience === "agencies") return "Agencies";
+  if (audience === "brands") return "Brands";
+  return "Notes";
 }

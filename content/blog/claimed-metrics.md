@@ -4,6 +4,7 @@ description: Discovery on Woosh shows Instagram, TikTok and YouTube after the cr
 date: 2026-08-18
 slug: claimed-metrics
 audience: brands
+image: /marketing/who-brands.jpg
 draft: false
 ---
 

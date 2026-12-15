@@ -52,4 +52,9 @@ export const marketingPhotos = {
   blogPlaceholder: "/marketing/blog-placeholder.png",
   draft: "/marketing/draft-v2.jpg",
   osCreator: "/marketing/os-creator.jpg",
+  hireCreators: "/marketing/hire-creators.jpg",
+  ugcForAds: "/marketing/ugc-for-ads.jpg",
+  ugcKitchen: "/marketing/ugc-kitchen.jpg",
+  affiliateLagos: "/marketing/affiliate-lagos.jpg",
+  affiliateLagosPair: "/marketing/affiliate-lagos-pair.jpg",
 } as const;

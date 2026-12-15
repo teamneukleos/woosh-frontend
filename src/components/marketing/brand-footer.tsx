@@ -2,15 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/ui/logo";
 import { brand } from "@/lib/brand";
 import { SocialIcon, socialLabel } from "@/components/ui/social-icon";
-
-const product = [
-  { href: "/#how", label: "How it works" },
-  { href: "/for-brands", label: "For brands" },
-  { href: "/for-creators", label: "For creators" },
-  { href: "/for-agencies", label: "For agencies" },
-  { href: "/pricing", label: "Pricing" },
-  { href: "/blog", label: "Blog" },
-];
+import { marketingFooterProduct } from "@/lib/marketing-nav";
 
 const account = [
   { href: "/login", label: "Log in" },
@@ -57,7 +49,7 @@ export function BrandFooter() {
         <div>
           <p className="text-[0.75rem] text-mkt-faint">Product</p>
           <ul className="mt-4 grid gap-2.5 text-sm text-mkt-muted">
-            {product.map((l) => (
+            {marketingFooterProduct.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="hover:text-mkt-fg">
                   {l.label}

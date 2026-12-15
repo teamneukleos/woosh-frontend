@@ -12,7 +12,17 @@ export const metadata = pageMetadata({
   path: "/login",
 });
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ callbackUrl?: string }>;
+}) {
+  const { callbackUrl } = await searchParams;
+  const next = callbackUrl?.startsWith("/") ? callbackUrl : "";
+  const registerHref = next
+    ? `/register?callbackUrl=${encodeURIComponent(next)}`
+    : "/register";
+
   return (
     <AuthShell
       title="Sign in"
@@ -21,7 +31,7 @@ export default function LoginPage() {
         <p>
           No account?{" "}
           <Link
-            href="/register"
+            href={registerHref}
             className="font-medium text-[var(--woosh-blue)] hover:underline"
           >
             Create one

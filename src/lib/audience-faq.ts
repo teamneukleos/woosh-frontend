@@ -56,3 +56,22 @@ export const agencyAudienceFaqs: AudienceFaqItem[] = [
     a: "No. Register as a brand. Add more of your own lines later. Agency is for a roster of other people’s clients.",
   },
 ];
+
+export const useCaseFaqs: AudienceFaqItem[] = [
+  {
+    q: "Is Woosh an affiliate network?",
+    a: "No. There is no CPA pixel or cookie-based partner stack. You fund a brief, hire claimed creators, and settle when the work is live. Campaign metrics sit on the campaign — not a spreadsheet.",
+  },
+  {
+    q: "Can I run UGC as paid ads?",
+    a: "Put usage on the brief. The creator makes the clip. You run it on Meta, TikTok, YouTube. Rights do not live in WhatsApp.",
+  },
+  {
+    q: "How do I run a lot of creators at once?",
+    a: "Open, invite-only, or hybrid. Same wallet. Same thread. Shortlist from live reach, not a typed follower count.",
+  },
+  {
+    q: "When does money move?",
+    a: "Draft whenever. Accept is when the rate leaves the wallet. We take 0%. There is no “pay after they post”.",
+  },
+];

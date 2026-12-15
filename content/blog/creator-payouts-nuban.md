@@ -4,6 +4,7 @@ description: Creators on Woosh get paid in NGN to a verified NUBAN. Woosh takes 
 date: 2026-08-20
 slug: creator-payouts-nuban
 audience: creators
+image: /marketing/who-creators.jpg
 draft: false
 ---
 

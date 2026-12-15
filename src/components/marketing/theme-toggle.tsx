@@ -3,8 +3,15 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/cn";
 
-export function ThemeToggle() {
+export function ThemeToggle({
+  className,
+  onMedia = false,
+}: {
+  className?: string;
+  onMedia?: boolean;
+}) {
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -18,7 +25,13 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="inline-flex size-9 items-center justify-center rounded-full text-mkt-muted transition-colors hover:bg-mkt-ghost hover:text-mkt-fg"
+      className={cn(
+        "inline-flex size-9 items-center justify-center rounded-full transition-colors",
+        onMedia
+          ? "text-white/80 hover:bg-white/15 hover:text-white"
+          : "text-mkt-muted hover:bg-mkt-ghost hover:text-mkt-fg",
+        className,
+      )}
       aria-label={
         mounted
           ? isDark

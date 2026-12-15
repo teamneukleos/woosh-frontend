@@ -4,6 +4,7 @@ description: On Woosh you can draft a brief without a full wallet. Accepting a c
 date: 2026-08-19
 slug: fund-before-select
 audience: brands
+image: /marketing/workspace-billboard.jpg
 draft: false
 ---
 
