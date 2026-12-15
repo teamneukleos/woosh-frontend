@@ -63,14 +63,16 @@ export function RegisterForm({
     if (!state.ok) return;
     const next = new URLSearchParams();
     if (invitedEmail) next.set("email", invitedEmail);
+    const callbackUrl = params.get("callbackUrl");
     if (invite) {
       next.set("joined", "1");
       next.set("callbackUrl", "/app");
     } else {
       next.set("registered", "1");
+      if (callbackUrl?.startsWith("/")) next.set("callbackUrl", callbackUrl);
     }
     router.push(`/login?${next.toString()}`);
-  }, [state.ok, router, invite, invitedEmail]);
+  }, [state.ok, router, invite, invitedEmail, params]);
 
   return (
     <form action={action} className="flex w-full flex-col gap-4">

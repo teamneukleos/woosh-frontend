@@ -4,6 +4,7 @@ description: A brand on Woosh is one organisation and one wallet for briefs you 
 date: 2026-08-21
 slug: brand-vs-agency
 audience: agencies
+image: /marketing/who-agencies.jpg
 draft: false
 ---
 

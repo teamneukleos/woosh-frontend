@@ -4,6 +4,7 @@ description: Drafts, revisions, usage rights and deadlines sit on the Woosh camp
 date: 2026-08-22
 slug: campaign-thread
 audience: brands
+image: /marketing/draft-v2.jpg
 draft: false
 ---
 

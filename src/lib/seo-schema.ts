@@ -121,3 +121,51 @@ export function blogPostingSchema(post: {
     },
   };
 }
+
+export function creatorPersonSchema(profile: {
+  slug: string;
+  displayName: string;
+  bio: string | null;
+  image?: string | null;
+  city?: string | null;
+  country?: string | null;
+  categories: string[];
+  sameAs: string[];
+}) {
+  const url = absoluteUrl(`/creators/${profile.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": `${url}#person`,
+    name: profile.displayName,
+    url,
+    description: profile.bio || undefined,
+    image: profile.image || undefined,
+    jobTitle: "Creator",
+    knowsAbout: profile.categories,
+    sameAs: profile.sameAs,
+    address:
+      profile.city || profile.country
+        ? {
+            "@type": "PostalAddress",
+            addressLocality: profile.city || undefined,
+            addressCountry: profile.country || undefined,
+          }
+        : undefined,
+  };
+}
+
+export function creatorProfilePageSchema(profile: {
+  slug: string;
+  displayName: string;
+}) {
+  const url = absoluteUrl(`/creators/${profile.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    name: `Hire ${profile.displayName} on Woosh`,
+    url,
+    mainEntity: { "@id": `${url}#person` },
+    isPartOf: { "@type": "WebSite", name: siteName, url: siteUrl() },
+  };
+}

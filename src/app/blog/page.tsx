@@ -1,15 +1,10 @@
-import Image from "next/image";
-import Link from "next/link";
 import { MarketingChrome } from "@/components/marketing/marketing-chrome";
+import { BlogCard } from "@/components/marketing/blog-card";
 import { Surface } from "@/components/surface";
 import { JsonLd } from "@/components/seo/json-ld";
 import { blogSchema, breadcrumbSchema } from "@/lib/seo-schema";
 import { pageMetadata } from "@/lib/seo";
-import {
-  BLOG_PLACEHOLDER_IMAGE,
-  formatPostDate,
-  listPublishedPosts,
-} from "@/lib/blog";
+import { BLOG_PLACEHOLDER_IMAGE, listPublishedPosts } from "@/lib/blog";
 
 export const metadata = pageMetadata({
   title: "Blog",
@@ -21,6 +16,7 @@ export const metadata = pageMetadata({
 
 export default function BlogIndexPage() {
   const posts = listPublishedPosts();
+  const [featured, ...rest] = posts;
 
   return (
     <Surface name="marketing">
@@ -33,9 +29,9 @@ export default function BlogIndexPage() {
           ])}
         />
         <div className="mkt-pattern">
-          <section className="mx-auto max-w-5xl px-5 pb-24 pt-10 md:px-8">
-            <p className="mkt-kicker">{"{Blog}"}</p>
-            <h1 className="font-display mt-4 text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.08] tracking-[-0.03em] text-mkt-fg">
+          <section className="mx-auto max-w-6xl px-5 pb-24 pt-8 md:px-8 md:pt-10">
+            <p className="mkt-kicker">Notes</p>
+            <h1 className="font-display mt-4 max-w-[18ch] text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.08] tracking-[-0.03em] text-mkt-fg">
               How the brief survives the street.
             </h1>
             <p className="mt-6 max-w-xl text-[0.9375rem] leading-7 text-mkt-muted md:text-base">
@@ -43,43 +39,21 @@ export default function BlogIndexPage() {
               invented case studies.
             </p>
 
-            <ul className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {posts.map((post) => (
-                <li key={post.slug}>
-                  <Link
-                    href={`/blog/${post.slug}`}
-                    className="mkt-lift block overflow-hidden rounded-[1.1rem] bg-mkt-raised transition hover:bg-mkt-inset"
-                  >
-                    <Image
-                      src={post.image}
-                      alt=""
-                      width={1200}
-                      height={675}
-                      quality={95}
-                      sizes="(min-width: 640px) 50vw, 100vw"
-                      className="h-44 w-full object-cover sm:h-52"
-                    />
-                    <div className="px-5 py-6">
-                      <time
-                        dateTime={post.date}
-                        className="text-[0.75rem] text-mkt-faint"
-                      >
-                        {formatPostDate(post.date)}
-                      </time>
-                      <h2 className="font-display mt-2 text-xl text-mkt-fg">
-                        {post.title}
-                      </h2>
-                      <p className="mt-2 text-sm leading-6 text-mkt-muted">
-                        {post.description}
-                      </p>
-                      <span className="mkt-accent mt-4 inline-block text-[0.8125rem]">
-                        Read note
-                      </span>
-                    </div>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {featured ? (
+              <div className="mt-14">
+                <BlogCard post={featured} featured />
+              </div>
+            ) : null}
+
+            {rest.length > 0 ? (
+              <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                {rest.map((post) => (
+                  <li key={post.slug}>
+                    <BlogCard post={post} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
         </div>
       </MarketingChrome>
