@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { GoogleTagManager } from "@/components/analytics/google-tag-manager";
 import { Providers } from "@/components/providers";
 import { geistSans } from "@/lib/fonts";
 import {
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistSans.className} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col font-sans">
+        <GoogleTagManager />
         <Providers>{children}</Providers>
       </body>
     </html>
