@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import posthog from "posthog-js";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 
@@ -13,6 +14,7 @@ export default function AppError({
 }) {
   useEffect(() => {
     console.error(error);
+    posthog.captureException(error, { boundary: "app", digest: error.digest });
   }, [error]);
 
   return (
