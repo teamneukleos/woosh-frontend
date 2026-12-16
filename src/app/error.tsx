@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import posthog from "posthog-js";
 import { Logo } from "@/components/ui/logo";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -14,6 +15,7 @@ export default function RootError({
 }) {
   useEffect(() => {
     console.error(error);
+    posthog.captureException(error, { boundary: "root", digest: error.digest });
   }, [error]);
 
   return (

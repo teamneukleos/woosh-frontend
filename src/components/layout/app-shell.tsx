@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { getSession } from "next-auth/react";
+import posthog from "posthog-js";
 import { io } from "socket.io-client";
 
 import {
@@ -657,6 +658,8 @@ function UserMenu({
             const form = document.getElementById(
               "woosh-signout",
             ) as HTMLFormElement | null;
+            posthog.capture("user_logged_out");
+            posthog.reset();
             form?.requestSubmit();
           }}
         >
