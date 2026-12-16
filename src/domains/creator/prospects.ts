@@ -1,3 +1,4 @@
+import type { CreatorStrength } from "@/components/creator/creator-strength";
 import { api } from "@/lib/api";
 import type { SocialChannel } from "@/lib/enums";
 
@@ -63,6 +64,7 @@ export async function getProspect(id: string) {
     averageComments?: number | null;
     averageViews?: number | null;
     metricSampleSize?: number | null;
+    strength?: CreatorStrength | null;
     recentPosts?: Array<{
       id: string;
       mediaType: string | null;
