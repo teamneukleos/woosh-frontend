@@ -92,7 +92,7 @@ export default function ForBrandsPage() {
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <p className="mkt-kicker">{"{Brief types}"}</p>
           <h2 className="font-display mt-4 max-w-xl text-[clamp(1.85rem,4vw,3rem)] leading-[1.1] text-mkt-fg">
-            Open the street. Or invite the room.
+            Open the street. Or invite the room..
           </h2>
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {briefModes.map((mode) => (
