@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  creatorHirePath,
   nextAvailableSlug,
   parsePublicSlug,
   slugifyCreatorName,
@@ -18,6 +19,17 @@ describe("slugifyCreatorName", () => {
 
   it("falls back when the name has no letters", () => {
     expect(slugifyCreatorName("***")).toBe("creator");
+  });
+});
+
+describe("creatorHirePath", () => {
+  it("carries the creator type, so unclaimed creators open as prospects", () => {
+    expect(creatorHirePath("abc", "prospect")).toBe(
+      "/app/creators/abc?type=prospect",
+    );
+    expect(creatorHirePath("abc", "claimed")).toBe(
+      "/app/creators/abc?type=claimed",
+    );
   });
 });
 

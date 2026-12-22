@@ -96,7 +96,7 @@ export default async function PublicCreatorPage({ params }: PageProps) {
     signedIn && session?.user?.id
       ? await getWorkspaceContext(session.user.id).catch(() => null)
       : null;
-  const workspacePath = creatorHirePath(profile.id);
+  const workspacePath = creatorHirePath(profile.id, profile.type);
   const isOwner = ctx?.creatorProfile?.id === profile.id;
   const canHireInApp = Boolean(ctx) && ctx?.kind !== "creator" && !isOwner;
   const hireHref = isOwner

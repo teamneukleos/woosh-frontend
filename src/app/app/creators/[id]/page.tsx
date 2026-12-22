@@ -308,6 +308,10 @@ export default async function CreatorDetailPage({
     }
     throw error;
   }
+  // A link without ?type can point at an unclaimed creator, which has no accounts or rates.
+  if (raw.type === "prospect") {
+    redirect(`/app/creators/${raw.id}?type=prospect`);
+  }
 
   const saved = Boolean(raw.saved);
   const briefs = ctx.activeBrandId
