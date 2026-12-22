@@ -150,11 +150,12 @@ export async function listDiscovery(filters: {
   return api<DiscoveryPage>(`/creators/discovery${query ? `?${query}` : ""}`);
 }
 
+/** `/creators/:id` answers for either kind: an unclaimed id returns a prospect. */
 export async function getClaimedCreator(
   id: string,
   _actor?: { userId?: string; brandId?: string | null; isAdmin?: boolean },
 ) {
-  return api<{
+  return api<{ type: "prospect"; id: string } | {
     type: "claimed";
     id: string;
     displayName: string;

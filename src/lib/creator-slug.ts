@@ -31,8 +31,8 @@ export function publicCreatorPath(slug: string) {
   return `/creators/${slug}`;
 }
 
-export function creatorHirePath(creatorProfileId: string) {
-  return `/app/creators/${creatorProfileId}`;
+export function creatorHirePath(id: string, type: "claimed" | "prospect") {
+  return `/app/creators/${id}?type=${type}`;
 }
 
 export function nextAvailableSlug(base: string, taken: Iterable<string>) {
